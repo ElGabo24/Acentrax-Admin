@@ -1,4 +1,5 @@
-import { Download, Loader2 } from 'lucide-react'
+import { Download } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { Link, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -101,7 +102,7 @@ export const PagosPage = () => {
                 descripcion="Historial de cobros. Filtra y descarga lo que ves en CSV."
                 accion={
                     <Button size="lg" variant="outline" onClick={() => exportar.mutate(filtros)} disabled={exportar.isPending || rangoInvertido}>
-                        {exportar.isPending ? <Loader2 className="animate-spin" /> : <Download />}
+                        {exportar.isPending ? <IconoCarga className="animate-spin" /> : <Download />}
                         Exportar CSV
                     </Button>
                 }

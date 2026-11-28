@@ -1,3 +1,5 @@
+import type { CategoriaCosto } from './costo.interface'
+
 export interface FinanzasMes {
     /** `yyyy-MM`. */
     mes: string
@@ -26,4 +28,29 @@ export interface Finanzas {
     totales: FinanzasTotales
     estimacionIncompleta: boolean
     advertencia: string
+}
+
+export interface ProyeccionMes {
+    /** `yyyy-MM`. */
+    mes: string
+    total: number
+    /** Solo las categorías con gasto ese mes. */
+    porCategoria: Partial<Record<CategoriaCosto, number>>
+}
+
+export interface ProyeccionConcepto {
+    concepto: string
+    categoria: CategoriaCosto
+    /** Un monto por cada mes de la proyección, en el mismo orden. */
+    montos: number[]
+    total: number
+}
+
+/** `GET /admin/finanzas/proyeccion`: los gastos anotados desde el mes en curso. */
+export interface ProyeccionGastos {
+    desde: string
+    hasta: string
+    meses: ProyeccionMes[]
+    conceptos: ProyeccionConcepto[]
+    total: number
 }

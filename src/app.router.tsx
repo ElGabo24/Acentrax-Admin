@@ -4,6 +4,10 @@ import { LoginPage } from './auth/pages/LoginPage'
 import { AdminLayout } from './admin/layouts/AdminLayout'
 import { EmpresasPage } from './admin/pages/EmpresasPage'
 import { FinanzasPage } from './admin/pages/FinanzasPage'
+import { CalculadoraPage } from './admin/pages/CalculadoraPage'
+import { FinanzasLayout } from './admin/layouts/FinanzasLayout'
+import { ConsumoPage } from './admin/pages/ConsumoPage'
+import { GastosFuturosPage } from './admin/pages/GastosFuturosPage'
 import { PagosPage } from './admin/pages/PagosPage'
 import { PaquetesMensajesPage } from './admin/pages/PaquetesMensajesPage'
 import { FacturacionPage } from './admin/pages/FacturacionPage'
@@ -40,7 +44,16 @@ export const appRouter = createBrowserRouter([
                     { path: '/interruptores', element: <FlagsPage /> },
                     { path: '/facturacion', element: <FacturacionPage /> },
                     { path: '/pagos', element: <PagosPage /> },
-                    { path: '/finanzas', element: <FinanzasPage /> },
+                    {
+                        path: '/finanzas',
+                        element: <FinanzasLayout />,
+                        children: [
+                            { index: true, element: <FinanzasPage /> },
+                            { path: 'gastos-futuros', element: <GastosFuturosPage /> },
+                            { path: 'calculadora', element: <CalculadoraPage /> },
+                            { path: 'consumo', element: <ConsumoPage /> },
+                        ],
+                    },
                     {
                         path: '/prospectos',
                         element: <ProspectosLayout />,

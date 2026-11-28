@@ -7,6 +7,7 @@ import { ApiError } from '@/api/apiError'
 import { CambioSuscripcionDialog, type AccionSuscripcion } from '../components/CambioSuscripcionDialog'
 import { EstadoBadge } from '../components/EstadoBadge'
 import { SaldoMensajesSection } from '../components/SaldoMensajesSection'
+import { ComplementosEmpresaSection } from '../components/ComplementosEmpresaSection'
 import type { AdminSuscripcion, AdminUsoPlan } from '../interfaces/empresa.interface'
 import { useEmpresa } from '../queries/empresas.queries'
 import { usePlanes } from '../queries/planes.queries'
@@ -128,6 +129,8 @@ export const EmpresaDetallePage = () => {
                     </ul>
                 </section>
             )}
+
+            <ComplementosEmpresaSection empresaId={empresa.id} />
 
             <SaldoMensajesSection empresaId={empresa.id} />
 

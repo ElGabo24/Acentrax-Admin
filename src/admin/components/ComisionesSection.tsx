@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { mensajeDeError } from '@/api/apiError'
@@ -64,7 +64,7 @@ const Fila = ({ inicial }: { inicial: ComisionPasarela }) => {
                     <input className={`${inputClass} block w-20 text-foreground`} value={moneda} maxLength={3} onChange={(e) => setMoneda(e.target.value.toUpperCase())} />
                 </label>
                 <Button type="submit" size="sm" variant="outline" className="mb-1" disabled={!valido || !cambio || mutation.isPending}>
-                    {mutation.isPending && <Loader2 className="animate-spin" />}
+                    {mutation.isPending && <IconoCarga className="animate-spin" />}
                     Guardar
                 </Button>
             </form>

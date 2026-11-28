@@ -1,4 +1,11 @@
-export type CategoriaCosto = 'INFRAESTRUCTURA' | 'HERRAMIENTAS' | 'DOMINIO' | 'OTRO'
+export type CategoriaCosto =
+    | 'INFRAESTRUCTURA'
+    | 'HERRAMIENTAS'
+    | 'DOMINIO'
+    | 'REDES'
+    | 'DISTRIBUIDOR'
+    | 'PERSONAL'
+    | 'OTRO'
 export type FrecuenciaCosto = 'MENSUAL' | 'ANUAL'
 
 export interface CostoOperativo {

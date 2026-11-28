@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -215,7 +216,7 @@ export const GastosSection = () => {
                             <div className="flex justify-end gap-2">
                                 <Button variant="outline" onClick={() => setBorrando(null)}>Cancelar</Button>
                                 <Button variant="destructive" disabled={borrar.isPending} onClick={() => borrar.mutate(borrando.id)}>
-                                    {borrar.isPending && <Loader2 className="animate-spin" />}
+                                    {borrar.isPending && <IconoCarga className="animate-spin" />}
                                     Borrar
                                 </Button>
                             </div>

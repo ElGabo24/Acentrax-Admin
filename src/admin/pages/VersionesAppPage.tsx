@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, Eye, ImageIcon, Loader2, Lock, Pencil, Plus, Rocket, Smartphone, Unlock } from 'lucide-react'
+import { ChevronDown, Eye, ImageIcon, Lock, Pencil, Plus, Rocket, Smartphone, Unlock } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -248,11 +249,11 @@ const Detalle = ({
                 <Button variant="outline" size="sm" onClick={onEditar}><Pencil /> Editar</Button>
                 {v.publicada ? (
                     <Button variant="outline" size="sm" disabled={guardar.isPending} onClick={() => cambiar({ publicada: false }, 'Versión despublicada.')}>
-                        {guardar.isPending && <Loader2 className="animate-spin" />} Despublicar
+                        {guardar.isPending && <IconoCarga className="animate-spin" />} Despublicar
                     </Button>
                 ) : (
                     <Button size="sm" disabled={guardar.isPending || !v.urlTienda} title={v.urlTienda ? undefined : 'Falta el enlace de la tienda'} onClick={() => cambiar({ publicada: true }, 'Versión publicada.')}>
-                        {guardar.isPending ? <Loader2 className="animate-spin" /> : <Rocket />} Publicar versión
+                        {guardar.isPending ? <IconoCarga className="animate-spin" /> : <Rocket />} Publicar versión
                     </Button>
                 )}
                 <Button variant="ghost" size="sm" onClick={onNueva}><Plus /> {hayBorrador ? 'Otra versión' : 'Nueva versión'}</Button>

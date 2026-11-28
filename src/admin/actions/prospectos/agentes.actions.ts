@@ -1,6 +1,6 @@
 import { adminApi } from '@/api/AdminApi'
 import { normalizeApiError } from '@/api/apiError'
-import type { AdminAgente, AgentePayload } from '../../interfaces/prospectos.interface'
+import type { AdminAgente, AgentePayload, TipoAgente } from '../../interfaces/prospectos.interface'
 
 export const getAgentes = async (signal?: AbortSignal): Promise<AdminAgente[]> => {
     try {
@@ -33,6 +33,15 @@ export const promoverAgente = async (correo: string): Promise<AdminAgente> => {
 export const cambiarActivoAgente = async (userId: string, activo: boolean): Promise<AdminAgente> => {
     try {
         const { data } = await adminApi.put<AdminAgente>(`/admin/agentes/${userId}/activo`, { activo })
+        return data
+    } catch (error) {
+        throw normalizeApiError(error)
+    }
+}
+
+export const cambiarTipoAgente = async (userId: string, tipo: TipoAgente): Promise<AdminAgente> => {
+    try {
+        const { data } = await adminApi.put<AdminAgente>(`/admin/agentes/${userId}/tipo`, { tipo })
         return data
     } catch (error) {
         throw normalizeApiError(error)

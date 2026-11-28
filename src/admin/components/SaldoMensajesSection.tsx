@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Loader2 } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -77,7 +77,7 @@ const FormularioAjuste = ({ empresaId, onClose }: { empresaId: number; onClose: 
             <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
                 <Button type="submit" disabled={problema !== null || mutation.isPending}>
-                    {mutation.isPending && <Loader2 className="animate-spin" />}
+                    {mutation.isPending && <IconoCarga className="animate-spin" />}
                     Aplicar ajuste
                 </Button>
             </div>

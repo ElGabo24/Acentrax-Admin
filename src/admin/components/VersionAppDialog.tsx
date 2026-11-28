@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Loader2, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -281,7 +282,7 @@ const Formulario = ({ version, previa, onClose }: { version: AdminVersionApp | n
                 <div>
                     {esEdicion && !version.publicada && (
                         <Button type="button" variant="outline" disabled={eliminar.isPending} onClick={() => eliminar.mutate(version.id)}>
-                            {eliminar.isPending && <Loader2 className="animate-spin" />}
+                            {eliminar.isPending && <IconoCarga className="animate-spin" />}
                             Eliminar borrador
                         </Button>
                     )}
@@ -289,7 +290,7 @@ const Formulario = ({ version, previa, onClose }: { version: AdminVersionApp | n
                 <div className="flex gap-2">
                     <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
                     <Button type="submit" disabled={problema !== null || guardar.isPending}>
-                        {guardar.isPending && <Loader2 className="animate-spin" />}
+                        {guardar.isPending && <IconoCarga className="animate-spin" />}
                         {esEdicion ? 'Guardar cambios' : 'Crear versión'}
                     </Button>
                 </div>

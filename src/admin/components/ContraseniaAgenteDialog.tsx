@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Dices, Loader2 } from 'lucide-react'
+import { Dices } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -76,7 +77,7 @@ const Formulario = ({ agente, onClose }: { agente: AdminAgente; onClose: () => v
             <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
                 <Button type="submit" disabled={!valida || mutation.isPending}>
-                    {mutation.isPending && <Loader2 className="animate-spin" />}
+                    {mutation.isPending && <IconoCarga className="animate-spin" />}
                     Restablecer
                 </Button>
             </div>

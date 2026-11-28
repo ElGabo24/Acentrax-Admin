@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -101,7 +101,7 @@ const Contenido = ({ agente, agentes, onClose }: { agente: AdminAgente; agentes:
             <div className="flex flex-wrap justify-between gap-2">
                 {enEquipo ? (
                     <Button type="button" variant="destructive" disabled={ocupado} onClick={() => desvincular.mutate(agente.userId)}>
-                        {desvincular.isPending && <Loader2 className="animate-spin" />}
+                        {desvincular.isPending && <IconoCarga className="animate-spin" />}
                         Sacar del equipo
                     </Button>
                 ) : (
@@ -114,7 +114,7 @@ const Contenido = ({ agente, agentes, onClose }: { agente: AdminAgente; agentes:
                         disabled={!companeroId || ocupado}
                         onClick={() => vincular.mutate({ userId: agente.userId, companeroId })}
                     >
-                        {vincular.isPending && <Loader2 className="animate-spin" />}
+                        {vincular.isPending && <IconoCarga className="animate-spin" />}
                         Vincular
                     </Button>
                 </div>

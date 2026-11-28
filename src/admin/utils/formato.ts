@@ -85,6 +85,9 @@ export const CATEGORIA_LABEL: Record<CategoriaCosto, string> = {
     INFRAESTRUCTURA: 'Infraestructura',
     HERRAMIENTAS: 'Herramientas',
     DOMINIO: 'Dominio',
+    REDES: 'Redes sociales',
+    DISTRIBUIDOR: 'Distribuidor',
+    PERSONAL: 'Personal',
     OTRO: 'Otro',
 }
 
