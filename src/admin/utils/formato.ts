@@ -75,6 +75,7 @@ export const aFechaIso = (d: Date): string =>
 export const RECURSO_LABEL: Record<string, string> = {
     usuarios: 'Usuarios',
     productos: 'Productos',
+    sucursales: 'Sucursales',
     ubicaciones: 'Ubicaciones',
     dispositivos: 'Dispositivos con PIN',
     mensajes_mes: 'Mensajes del mes',

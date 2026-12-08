@@ -75,7 +75,7 @@ describe('infraPara', () => {
 describe('planes del sistema', () => {
     const delSistema = (cambios: Partial<AdminPlan>): AdminPlan => ({
         id: 1, codigo: 'X', nombre: 'X', descripcion: null, precioMensual: 100, precioAnual: 1000, moneda: 'MXN',
-        maxUsuarios: null, maxProductos: null, maxUbicaciones: null, maxDispositivos: null, maxMensajesMes: 10,
+        maxUsuarios: null, maxProductos: null, maxUbicaciones: null, maxSucursales: null, maxDispositivos: null, maxMensajesMes: 10,
         maxTicketsMes: 5, maxTimbresMes: null, modulos: [], stripePriceMensual: null, stripePriceAnual: null,
         cobrable: true, orden: 1, activo: true, visible: true, empresas: 0, updatedAt: '', ...cambios,
     })

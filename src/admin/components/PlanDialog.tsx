@@ -59,6 +59,7 @@ const Formulario = ({ plan, onClose }: { plan: AdminPlan | null; onClose: () => 
     const [maxUsuarios, setMaxUsuarios] = useState(texto(plan?.maxUsuarios))
     const [maxProductos, setMaxProductos] = useState(texto(plan?.maxProductos))
     const [maxUbicaciones, setMaxUbicaciones] = useState(texto(plan?.maxUbicaciones))
+    const [maxSucursales, setMaxSucursales] = useState(texto(plan?.maxSucursales))
     const [maxDispositivos, setMaxDispositivos] = useState(texto(plan?.maxDispositivos))
     const [maxMensajesMes, setMaxMensajesMes] = useState(texto(plan?.maxMensajesMes))
     const [maxTicketsMes, setMaxTicketsMes] = useState(texto(plan?.maxTicketsMes))
@@ -73,6 +74,7 @@ const Formulario = ({ plan, onClose }: { plan: AdminPlan | null; onClose: () => 
     const mensual = Number(precioMensual)
     const anual = Number(precioAnual)
     const topes = [maxUsuarios, maxProductos, maxUbicaciones, maxDispositivos].map(aNumeroONulo)
+    const sucursales = aNumeroONulo(maxSucursales)
     const mensajes = aNumeroONulo(maxMensajesMes)
     const tickets = aNumeroONulo(maxTicketsMes)
     const timbres = aNumeroONulo(maxTimbresMes)
@@ -87,6 +89,7 @@ const Formulario = ({ plan, onClose }: { plan: AdminPlan | null; onClose: () => 
         if (!/^[A-Za-z]{3}$/.test(moneda)) return 'La moneda son tres letras, como MXN.'
         if (topes.slice(0, 3).some((t) => t !== null && !(Number.isInteger(t) && t > 0))) return 'Los topes deben ser enteros mayores que cero, o vacíos para ilimitado.'
         if (topes[3] !== null && !(Number.isInteger(topes[3]) && topes[3] > 0)) return 'Los dispositivos con PIN deben ser un entero mayor que cero, o vacío para ilimitado.'
+        if (sucursales !== null && !(Number.isInteger(sucursales) && sucursales > 0)) return 'Las sucursales deben ser un entero mayor que cero, o vacío para ilimitado.'
         if (mensajes !== null && !(Number.isInteger(mensajes) && mensajes >= 0)) return 'Los mensajes incluidos deben ser un entero mayor o igual a cero, o vacío para ilimitado.'
         if (tickets !== null && !(Number.isInteger(tickets) && tickets > 0)) return 'Los escaneos de ticket deben ser un entero mayor que cero, o vacío para ilimitado.'
         if (timbres !== null && !(Number.isInteger(timbres) && timbres > 0)) return 'Los timbres de facturación deben ser un entero mayor que cero, o vacío para ilimitado.'
@@ -115,6 +118,7 @@ const Formulario = ({ plan, onClose }: { plan: AdminPlan | null; onClose: () => 
             maxProductos: topes[1],
             maxUbicaciones: topes[2],
             maxDispositivos: topes[3],
+            maxSucursales: sucursales,
             maxMensajesMes: mensajes,
             maxTicketsMes: tickets,
             maxTimbresMes: timbres,
@@ -190,6 +194,7 @@ const Formulario = ({ plan, onClose }: { plan: AdminPlan | null; onClose: () => 
                     {([
                         ['Usuarios', maxUsuarios, setMaxUsuarios],
                         ['Productos', maxProductos, setMaxProductos],
+                        ['Sucursales', maxSucursales, setMaxSucursales],
                         ['Ubicaciones', maxUbicaciones, setMaxUbicaciones],
                         ['Dispositivos con PIN máx.', maxDispositivos, setMaxDispositivos],
                         ['Mensajes/mes', maxMensajesMes, setMaxMensajesMes],
