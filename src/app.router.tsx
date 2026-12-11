@@ -15,6 +15,8 @@ import { TicketsPage } from './admin/pages/TicketsPage'
 import { FlagsPage } from './admin/pages/FlagsPage'
 import { VersionesAppPage } from './admin/pages/VersionesAppPage'
 import { PlanesPage } from './admin/pages/PlanesPage'
+import { ComplementosPage } from './admin/pages/ComplementosPage'
+import { PlanesLayout } from './admin/layouts/PlanesLayout'
 import { EmpresaDetallePage } from './admin/pages/EmpresaDetallePage'
 import { AgentesPage } from './admin/pages/AgentesPage'
 import { CuestionarioPage } from './admin/pages/CuestionarioPage'
@@ -37,7 +39,14 @@ export const appRouter = createBrowserRouter([
                 children: [
                     { path: '/', element: <EmpresasPage /> },
                     { path: '/empresas/:id', element: <EmpresaDetallePage /> },
-                    { path: '/planes', element: <PlanesPage /> },
+                    {
+                        path: '/planes',
+                        element: <PlanesLayout />,
+                        children: [
+                            { index: true, element: <PlanesPage /> },
+                            { path: 'complementos', element: <ComplementosPage /> },
+                        ],
+                    },
                     { path: '/paquetes-mensajes', element: <PaquetesMensajesPage /> },
                     { path: '/versiones-app', element: <VersionesAppPage /> },
                     { path: '/tickets', element: <TicketsPage /> },
