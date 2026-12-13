@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, FileUp, Loader2, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, FileUp, Plus, Trash2 } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -206,7 +207,7 @@ export const CuestionarioEditor = ({ inicial, onCancelar, onPublicado }: Props) 
             <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={onCancelar}>Cancelar</Button>
                 <Button type="button" disabled={problema !== null || publicar.isPending} onClick={() => publicar.mutate(aDefinicion(editable))}>
-                    {publicar.isPending && <Loader2 className="animate-spin" />}
+                    {publicar.isPending && <IconoCarga className="animate-spin" />}
                     Publicar nueva versión
                 </Button>
             </div>

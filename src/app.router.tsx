@@ -4,6 +4,10 @@ import { LoginPage } from './auth/pages/LoginPage'
 import { AdminLayout } from './admin/layouts/AdminLayout'
 import { EmpresasPage } from './admin/pages/EmpresasPage'
 import { FinanzasPage } from './admin/pages/FinanzasPage'
+import { CalculadoraPage } from './admin/pages/CalculadoraPage'
+import { FinanzasLayout } from './admin/layouts/FinanzasLayout'
+import { ConsumoPage } from './admin/pages/ConsumoPage'
+import { GastosFuturosPage } from './admin/pages/GastosFuturosPage'
 import { PagosPage } from './admin/pages/PagosPage'
 import { PaquetesMensajesPage } from './admin/pages/PaquetesMensajesPage'
 import { FacturacionPage } from './admin/pages/FacturacionPage'
@@ -11,6 +15,8 @@ import { TicketsPage } from './admin/pages/TicketsPage'
 import { FlagsPage } from './admin/pages/FlagsPage'
 import { VersionesAppPage } from './admin/pages/VersionesAppPage'
 import { PlanesPage } from './admin/pages/PlanesPage'
+import { ComplementosPage } from './admin/pages/ComplementosPage'
+import { PlanesLayout } from './admin/layouts/PlanesLayout'
 import { EmpresaDetallePage } from './admin/pages/EmpresaDetallePage'
 import { AgentesPage } from './admin/pages/AgentesPage'
 import { CuestionarioPage } from './admin/pages/CuestionarioPage'
@@ -33,14 +39,30 @@ export const appRouter = createBrowserRouter([
                 children: [
                     { path: '/', element: <EmpresasPage /> },
                     { path: '/empresas/:id', element: <EmpresaDetallePage /> },
-                    { path: '/planes', element: <PlanesPage /> },
+                    {
+                        path: '/planes',
+                        element: <PlanesLayout />,
+                        children: [
+                            { index: true, element: <PlanesPage /> },
+                            { path: 'complementos', element: <ComplementosPage /> },
+                        ],
+                    },
                     { path: '/paquetes-mensajes', element: <PaquetesMensajesPage /> },
                     { path: '/versiones-app', element: <VersionesAppPage /> },
                     { path: '/tickets', element: <TicketsPage /> },
                     { path: '/interruptores', element: <FlagsPage /> },
                     { path: '/facturacion', element: <FacturacionPage /> },
                     { path: '/pagos', element: <PagosPage /> },
-                    { path: '/finanzas', element: <FinanzasPage /> },
+                    {
+                        path: '/finanzas',
+                        element: <FinanzasLayout />,
+                        children: [
+                            { index: true, element: <FinanzasPage /> },
+                            { path: 'gastos-futuros', element: <GastosFuturosPage /> },
+                            { path: 'calculadora', element: <CalculadoraPage /> },
+                            { path: 'consumo', element: <ConsumoPage /> },
+                        ],
+                    },
                     {
                         path: '/prospectos',
                         element: <ProspectosLayout />,

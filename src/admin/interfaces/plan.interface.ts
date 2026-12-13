@@ -9,6 +9,7 @@ export interface AdminPlan {
     maxUsuarios: number | null
     maxProductos: number | null
     maxUbicaciones: number | null
+    maxSucursales: number | null
     maxDispositivos: number | null
     maxMensajesMes: number | null
     /** Tickets de compra que la IA lee al mes. Null = ilimitado. */
@@ -44,6 +45,7 @@ export interface PlanPayload {
     maxUsuarios: number | null
     maxProductos: number | null
     maxUbicaciones: number | null
+    maxSucursales: number | null
     maxDispositivos: number | null
     maxMensajesMes: number | null
     maxTicketsMes: number | null

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Loader2 } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/custom/Logo'
@@ -116,7 +116,7 @@ export const LoginPage = () => {
                 )}
 
                 <Button type="submit" size="lg" className="h-10 w-full" disabled={enviando}>
-                    {enviando && <Loader2 className="animate-spin" />}
+                    {enviando && <IconoCarga className="animate-spin" />}
                     Entrar
                 </Button>
             </form>

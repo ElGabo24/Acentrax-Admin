@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -54,7 +54,7 @@ const Confirmacion = ({ flag, onClose }: { flag: AdminFeatureFlag; onClose: () =
                     disabled={mutation.isPending}
                     onClick={() => mutation.mutate({ clave: flag.clave, habilitado: encender })}
                 >
-                    {mutation.isPending && <Loader2 className="animate-spin" />}
+                    {mutation.isPending && <IconoCarga className="animate-spin" />}
                     {encender ? 'Encender' : 'Apagar'}
                 </Button>
             </div>

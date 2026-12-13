@@ -140,3 +140,48 @@
     @apply border-b transition-colors last:border-b-0;
   }
 }
+
+/* Loader con el logo (components/custom/LogoCarga.tsx): ciclo de 2.4 s. */
+@keyframes logo-carga-pieza {
+  0%, 8%   { opacity: 0; transform: translateY(14px) scale(0.96); }
+  30%, 78% { opacity: 1; transform: none; }
+  95%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes logo-carga-barrido {
+  0%, 22%  { transform: scaleX(0); }
+  58%, 100% { transform: scaleX(1); }
+}
+
+@keyframes logo-carga-flecha {
+  0%, 20%  { opacity: 0; }
+  24%, 78% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+
+@keyframes logo-carga-pulso {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.logo-carga-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo-carga-pieza 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
+}
+.logo-carga-a2 { animation-delay: 0.1s; }
+.logo-carga-a3 { animation-delay: 0.2s; }
+
+.logo-carga-barrido {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: logo-carga-barrido 2.4s cubic-bezier(0.45, 0, 0.2, 1) infinite both;
+}
+.logo-carga-flecha { animation: logo-carga-flecha 2.4s linear infinite both; }
+
+/* Con «reducir movimiento» no hay desplazamientos: el logo completo y un pulso suave. */
+@media (prefers-reduced-motion: reduce) {
+  .logo-carga-a, .logo-carga-barrido, .logo-carga-flecha { animation: none; }
+  .logo-carga-barrido { transform: none; }
+  .logo-carga > svg { animation: logo-carga-pulso 1.6s ease-in-out infinite; }
+}

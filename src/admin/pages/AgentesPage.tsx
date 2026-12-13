@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { KeyRound, Plus, UserCheck, UserPlus, Users, UserX } from 'lucide-react'
+import { Handshake, KeyRound, Plus, UserCheck, UserPlus, Users, UserX } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { ActivoAgenteDialog } from '../components/ActivoAgenteDialog'
@@ -9,6 +9,7 @@ import { EquipoAgenteDialog } from '../components/EquipoAgenteDialog'
 import { Pildora } from '../components/EstadoBadge'
 import { PageHeader } from '../components/PageHeader'
 import { PromoverAgenteDialog } from '../components/PromoverAgenteDialog'
+import { TipoAgenteDialog } from '../components/TipoAgenteDialog'
 import type { AdminAgente } from '../interfaces/prospectos.interface'
 import { useAgentes } from '../queries/agentes.queries'
 import { companerosDe, nombreDe } from '../utils/equipo'
@@ -20,6 +21,7 @@ export const AgentesPage = () => {
     const [cambiandoActivo, setCambiandoActivo] = useState<AdminAgente | null>(null)
     const [conContrasenia, setConContrasenia] = useState<AdminAgente | null>(null)
     const [enEquipo, setEnEquipo] = useState<AdminAgente | null>(null)
+    const [cambiandoTipo, setCambiandoTipo] = useState<AdminAgente | null>(null)
 
     const { data, isLoading, isError, refetch } = useAgentes()
 
@@ -101,6 +103,15 @@ export const AgentesPage = () => {
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
+                                                aria-label={`Cambiar el tipo de ${a.nombre}`}
+                                                title={a.tipo === 'PROPIO' ? 'Hacer distribuidor' : 'Hacer agente propio'}
+                                                onClick={() => setCambiandoTipo(a)}
+                                            >
+                                                <Handshake /> <span className="hidden 2xl:inline">Tipo</span>
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
                                                 aria-label={`Equipo de ${a.nombre}`}
                                                 title="Equipo: comparte negocios con otro agente"
                                                 onClick={() => setEnEquipo(a)}
@@ -139,6 +150,7 @@ export const AgentesPage = () => {
             <PromoverAgenteDialog abierto={promoviendo} onClose={() => setPromoviendo(false)} />
             <ActivoAgenteDialog agente={cambiandoActivo} onClose={() => setCambiandoActivo(null)} />
             <ContraseniaAgenteDialog agente={conContrasenia} onClose={() => setConContrasenia(null)} />
+            <TipoAgenteDialog agente={cambiandoTipo} onClose={() => setCambiandoTipo(null)} />
             <EquipoAgenteDialog agente={enEquipo} agentes={data ?? []} onClose={() => setEnEquipo(null)} />
         </div>
     )

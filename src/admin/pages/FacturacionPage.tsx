@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Loader2, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { mensajeDeError } from '@/api/apiError'
@@ -74,7 +75,7 @@ const ProveedorTarjeta = ({ proveedor }: { proveedor: ProveedorFacturacion }) =>
                     })
                 }
             >
-                {mutation.isPending && <Loader2 className="animate-spin" />} Guardar
+                {mutation.isPending && <IconoCarga className="animate-spin" />} Guardar
             </Button>
         </div>
     )

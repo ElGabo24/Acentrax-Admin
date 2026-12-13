@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react'
-import { Loader2 } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { mensajeDeError } from '@/api/apiError'
 import type { CategoriaCosto, CostoOperativo, FrecuenciaCosto } from '../interfaces/costo.interface'
 import { useGuardarCosto } from '../queries/costos.queries'
+import { tieneMesesCerrados } from '../utils/costos'
 import { aFechaIso, CATEGORIA_LABEL } from '../utils/formato'
 
 const inputClass =
@@ -51,8 +52,8 @@ const Formulario = ({
     onCambiarMonto: (costo: CostoOperativo) => void
 }) => {
     const esEdicion = costo !== null
-    // En un recurrente existente el monto solo se cambia renovando; lo demás se corrige aquí.
-    const montoBloqueado = costo?.recurrente === true
+    // Con meses ya cerrados el monto solo se cambia renovando; lo demás se corrige aquí.
+    const montoBloqueado = costo !== null && tieneMesesCerrados(costo)
 
     const [concepto, setConcepto] = useState(costo?.concepto ?? '')
     const [categoria, setCategoria] = useState<CategoriaCosto>(costo?.categoria ?? 'INFRAESTRUCTURA')
@@ -218,7 +219,7 @@ const Formulario = ({
             <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
                 <Button type="submit" disabled={problema !== null || mutation.isPending}>
-                    {mutation.isPending && <Loader2 className="animate-spin" />}
+                    {mutation.isPending && <IconoCarga className="animate-spin" />}
                     {esEdicion ? 'Guardar' : 'Agregar'}
                 </Button>
             </div>

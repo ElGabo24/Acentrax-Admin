@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
     cambiarActivoAgente,
+    cambiarTipoAgente,
     crearAgente,
     desvincularAgente,
     getAgentes,
@@ -8,7 +9,7 @@ import {
     restablecerContraseniaAgente,
     vincularAgente,
 } from '../actions/prospectos/agentes.actions'
-import type { AdminAgente, AgentePayload } from '../interfaces/prospectos.interface'
+import type { AdminAgente, AgentePayload, TipoAgente } from '../interfaces/prospectos.interface'
 import { prospectosKeys } from './prospectos.queries'
 import { invalidar, type OpcionesMutacion } from './shared'
 
@@ -61,6 +62,18 @@ export const useCambiarActivoAgente = (opciones?: OpcionesMutacion<AdminAgente, 
     return useMutation({
         ...opciones,
         mutationFn: ({ userId, activo }: { userId: string; activo: boolean }) => cambiarActivoAgente(userId, activo),
+        onSuccess: async (...args) => {
+            await invalidarAgentes()
+            return opciones?.onSuccess?.(...args)
+        },
+    })
+}
+
+export const useCambiarTipoAgente = (opciones?: OpcionesMutacion<AdminAgente, { userId: string; tipo: TipoAgente }>) => {
+    const invalidarAgentes = useInvalidarAgentes()
+    return useMutation({
+        ...opciones,
+        mutationFn: ({ userId, tipo }: { userId: string; tipo: TipoAgente }) => cambiarTipoAgente(userId, tipo),
         onSuccess: async (...args) => {
             await invalidarAgentes()
             return opciones?.onSuccess?.(...args)

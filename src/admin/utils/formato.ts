@@ -75,6 +75,7 @@ export const aFechaIso = (d: Date): string =>
 export const RECURSO_LABEL: Record<string, string> = {
     usuarios: 'Usuarios',
     productos: 'Productos',
+    sucursales: 'Sucursales',
     ubicaciones: 'Ubicaciones',
     dispositivos: 'Dispositivos con PIN',
     mensajes_mes: 'Mensajes del mes',
@@ -85,6 +86,9 @@ export const CATEGORIA_LABEL: Record<CategoriaCosto, string> = {
     INFRAESTRUCTURA: 'Infraestructura',
     HERRAMIENTAS: 'Herramientas',
     DOMINIO: 'Dominio',
+    REDES: 'Redes sociales',
+    DISTRIBUIDOR: 'Distribuidor',
+    PERSONAL: 'Personal',
     OTRO: 'Otro',
 }
 

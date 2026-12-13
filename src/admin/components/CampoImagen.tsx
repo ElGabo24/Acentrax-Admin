@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { ImagePlus, Loader2, X } from 'lucide-react'
+import { ImagePlus, X } from 'lucide-react'
+import { IconoCarga } from '@/components/custom/LogoCarga'
 import { cn } from '@/lib/utils'
 import { mensajeDeError } from '@/api/apiError'
 import { subirImagenVersion } from '../actions/versiones/versiones.actions'
@@ -67,7 +68,7 @@ export const CampoImagen = ({ valor, onChange, tipo, compacto, error }: Props) =
                     )}
                     {subiendo && (
                         <span className="absolute inset-0 grid place-items-center bg-background/70">
-                            <Loader2 className="size-5 animate-spin" />
+                            <IconoCarga className="size-5 animate-spin" />
                         </span>
                     )}
                 </button>
