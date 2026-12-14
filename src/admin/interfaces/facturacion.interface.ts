@@ -28,7 +28,7 @@ export interface ProveedorFacturacion {
     ambiente: AmbienteFacturacion
     /** Pesos por timbre, estimado. */
     costoTimbre: number
-    /** Acentrax tiene las credenciales del proveedor. */
+    /** Vendiaa tiene las credenciales del proveedor. */
     configurado: boolean
 }
 

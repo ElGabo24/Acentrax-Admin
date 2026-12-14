@@ -94,7 +94,7 @@ export const ConsumoPorEmpresa = ({ datos }: { datos: ConsumoPlataforma }) => (
         </table>
         {datos.mensajesSinEmpresa > 0 && (
             <p className="border-t px-5 py-2.5 text-xs text-muted-foreground">
-                Además, {numero(datos.mensajesSinEmpresa)} mensajes de códigos y avisos de Acentrax: {dinero(datos.costoSinEmpresa)},
+                Además, {numero(datos.mensajesSinEmpresa)} mensajes de códigos y avisos de Vendiaa: {dinero(datos.costoSinEmpresa)},
                 ya incluidos en los totales.
             </p>
         )}

@@ -40,7 +40,7 @@ const Formulario = ({ onClose }: { onClose: () => void }) => {
             <div>
                 <DialogTitle>Convertir una cuenta existente</DialogTitle>
                 <DialogDescription>
-                    Para quien ya tiene cuenta en Acentrax (la tuya, por ejemplo). Conserva su contraseña y su negocio.
+                    Para quien ya tiene cuenta en Vendiaa (la tuya, por ejemplo). Conserva su contraseña y su negocio.
                     Si ya era agente y estaba dado de baja, lo reactiva.
                 </DialogDescription>
             </div>
