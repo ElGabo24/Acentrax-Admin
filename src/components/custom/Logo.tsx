@@ -7,7 +7,7 @@ interface Props {
 }
 
 /**
- * Icono de Acentrax. El PNG de 192 px alcanza para pantallas de alta densidad
+ * Icono de Vendiaa. El PNG de 192 px alcanza para pantallas de alta densidad
  * hasta ~64 px. Es decorativo: el nombre siempre va escrito al lado, así que no
  * lleva `alt` y el lector de pantalla no lo repite.
  */

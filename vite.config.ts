@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 
 // `npm run dev:remoto` (vite --mode devserver) manda /api a la API de desarrollo en línea
-// (https://api.acentrax.com.mx/api-dev/v1, base ficticia) en vez de al back local.
+// (https://api.vendiaa.com/api-dev/v1, base ficticia) en vez de al back local.
 // El proxy sigue quitando `Origin`, así que no hace falta tocar CORS en el back.
 export default defineConfig(({ mode }) => {
   const remoto = mode === 'devserver'
@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
       // En local, VITE_API_URL=/api y el proxy evita CORS contra el backend.
       proxy: {
         '/api': {
-          target: remoto ? 'https://api.acentrax.com.mx' : 'http://localhost:8080',
+          target: remoto ? 'https://api.vendiaa.com' : 'http://localhost:8080',
           changeOrigin: true,
           ...(remoto && { secure: true, rewrite: (ruta: string) => ruta.replace(/^\/api/, '/api-dev') }),
           // El backend rechaza (403 CORS) el Origin de localhost:5173; el proxy lo quita.

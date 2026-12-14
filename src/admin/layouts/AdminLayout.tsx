@@ -30,7 +30,7 @@ export const AdminLayout = () => {
                 <div className="flex items-center gap-3 px-5 py-5">
                     <Logo size={36} />
                     <div>
-                        <p className="text-[0.7rem] font-medium tracking-widest text-muted-foreground uppercase">Acentrax</p>
+                        <p className="text-[0.7rem] font-medium tracking-widest text-muted-foreground uppercase">Vendiaa</p>
                         <p className="text-base leading-tight font-semibold tracking-tight">Administración</p>
                     </div>
                 </div>
@@ -67,7 +67,7 @@ export const AdminLayout = () => {
             <header className="sticky top-0 z-30 flex h-12 items-center justify-between border-b bg-card px-4 md:hidden">
                 <span className="flex items-center gap-2 text-sm font-semibold tracking-tight">
                     <Logo size={24} />
-                    Acentrax · Administración
+                    Vendiaa · Administración
                 </span>
                 <div className="flex items-center">
                     <ThemeToggle />

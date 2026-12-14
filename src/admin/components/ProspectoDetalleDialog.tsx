@@ -111,7 +111,7 @@ const Detalle = ({ id }: { id: string }) => {
             {(productos.length > 0 || negocio.empresaId !== null) && (
                 <section className="space-y-2">
                     <h3 className="text-sm font-semibold">
-                        Alta en Acentrax{' '}
+                        Alta en Vendiaa{' '}
                         <span className="font-normal text-muted-foreground">
                             {negocio.empresaId !== null ? `· ya es cliente (empresa ${negocio.empresaId})` : '· borrador sin aceptar'}
                         </span>

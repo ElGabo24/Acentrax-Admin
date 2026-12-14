@@ -68,7 +68,7 @@ export const LoginPage = () => {
                 <div>
                     <Logo size={48} />
                     <p className="mt-4 text-xs font-medium tracking-widest text-muted-foreground uppercase">
-                        Acentrax
+                        Vendiaa
                     </p>
                     <h1 className="mt-1 text-2xl font-semibold tracking-tight">Administración</h1>
                     <p className="mt-1 text-sm text-muted-foreground">Inicia sesión para continuar.</p>

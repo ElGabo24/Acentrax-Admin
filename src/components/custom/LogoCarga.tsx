@@ -2,7 +2,7 @@ import { useId } from "react"
 import { cn } from "@/lib/utils"
 
 /**
- * El logo de Acentrax como loader: la «A» se arma por piezas y la flecha se
+ * El logo de Vendiaa como loader: la «A» se arma por piezas y la flecha se
  * dibuja de izquierda a derecha, en bucle. Es SVG puro (sin Lottie ni imágenes);
  * la animación vive en `index.css` (`.logo-carga-*`) y se detiene con
  * `prefers-reduced-motion`, dejando el logo quieto.
