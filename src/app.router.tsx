@@ -9,6 +9,9 @@ import { FinanzasLayout } from './admin/layouts/FinanzasLayout'
 import { ConsumoPage } from './admin/pages/ConsumoPage'
 import { GastosFuturosPage } from './admin/pages/GastosFuturosPage'
 import { PagosPage } from './admin/pages/PagosPage'
+import { PruebaPushPage } from './admin/pages/PruebaPushPage'
+import { AvisoSistemaPage } from './admin/pages/AvisoSistemaPage'
+import { AvisosLayout } from './admin/layouts/AvisosLayout'
 import { PaquetesMensajesPage } from './admin/pages/PaquetesMensajesPage'
 import { FacturacionPage } from './admin/pages/FacturacionPage'
 import { TicketsPage } from './admin/pages/TicketsPage'
@@ -50,6 +53,14 @@ export const appRouter = createBrowserRouter([
                     { path: '/paquetes-mensajes', element: <PaquetesMensajesPage /> },
                     { path: '/versiones-app', element: <VersionesAppPage /> },
                     { path: '/tickets', element: <TicketsPage /> },
+                    {
+                        path: '/notificaciones',
+                        element: <AvisosLayout />,
+                        children: [
+                            { index: true, element: <PruebaPushPage /> },
+                            { path: 'sistema', element: <AvisoSistemaPage /> },
+                        ],
+                    },
                     { path: '/interruptores', element: <FlagsPage /> },
                     { path: '/facturacion', element: <FacturacionPage /> },
                     { path: '/pagos', element: <PagosPage /> },
