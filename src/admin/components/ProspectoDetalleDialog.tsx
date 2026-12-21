@@ -1,9 +1,13 @@
+import { useState } from 'react'
 import { ExternalLink, MapPin } from 'lucide-react'
+import { toast } from 'sonner'
+import { IconoCarga } from '@/components/custom/LogoCarga'
+import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { mensajeDeError } from '@/api/apiError'
 import type { Visita } from '../interfaces/prospectos.interface'
 import { useAgentes } from '../queries/agentes.queries'
-import { useCuestionario, useProspecto } from '../queries/prospectos.queries'
+import { useCuestionario, useEliminarProspecto, useProspecto } from '../queries/prospectos.queries'
 import { dinero, fechaCorta, fechaHora } from '../utils/formato'
 import { enlaceDeMapa, girosLabel, motivoNoLabel, RESULTADO_VISITA_LABEL } from '../utils/prospectos'
 import { ProspectoEstadoBadge } from './ProspectoEstadoBadge'
@@ -17,7 +21,7 @@ interface Props {
 
 export const ProspectoDetalleDialog = ({ id, onClose }: Props) => (
     <Dialog open={id !== null} onOpenChange={(abierto) => !abierto && onClose()}>
-        <DialogContent className="max-w-2xl">{id && <Detalle id={id} />}</DialogContent>
+        <DialogContent className="max-w-2xl">{id && <Detalle id={id} onClose={onClose} />}</DialogContent>
     </Dialog>
 )
 
@@ -28,8 +32,15 @@ const Dato = ({ etiqueta, children }: { etiqueta: string; children: React.ReactN
     </div>
 )
 
-const Detalle = ({ id }: { id: string }) => {
+const Detalle = ({ id, onClose }: { id: string; onClose: () => void }) => {
     const { data, isLoading, isError, error } = useProspecto(id)
+    const [confirmando, setConfirmando] = useState(false)
+    const eliminar = useEliminarProspecto({
+        onSuccess: () => {
+            toast.success('Negocio eliminado.')
+            onClose()
+        },
+    })
     const { data: agentes } = useAgentes()
 
     if (isLoading) {
@@ -146,6 +157,34 @@ const Detalle = ({ id }: { id: string }) => {
                 {ordenadas.map((v) => (
                     <VisitaItem key={v.id} visita={v} />
                 ))}
+            </section>
+
+            <section className="space-y-2 border-t pt-4">
+                {!confirmando ? (
+                    <Button type="button" variant="outline" className="text-destructive" onClick={() => setConfirmando(true)}>
+                        Eliminar negocio
+                    </Button>
+                ) : (
+                    <>
+                        <p className="text-sm">
+                            Se oculta de la lista, el mapa y las métricas, junto con sus visitas.
+                            {(negocio.empresaId !== null || negocio.estado === 'CONVERTIDO') &&
+                                ' Ya es cliente: la cuenta de Vendiaa no se toca, solo este registro.'}
+                        </p>
+                        {eliminar.error && (
+                            <p role="alert" className="text-sm text-destructive">
+                                {mensajeDeError(eliminar.error, 'No se pudo eliminar el negocio.')}
+                            </p>
+                        )}
+                        <div className="flex gap-2">
+                            <Button type="button" variant="outline" onClick={() => setConfirmando(false)}>Cancelar</Button>
+                            <Button type="button" variant="destructive" disabled={eliminar.isPending} onClick={() => eliminar.mutate(id)}>
+                                {eliminar.isPending && <IconoCarga className="animate-spin" />}
+                                Eliminar definitivamente
+                            </Button>
+                        </div>
+                    </>
+                )}
             </section>
         </>
     )
