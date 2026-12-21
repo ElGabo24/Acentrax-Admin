@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
-import L from 'leaflet'
-import 'leaflet/dist/leaflet.css'
+import { APIProvider, Map, Marker, useMap } from '@vis.gl/react-google-maps'
+import { MARCADOR_ALTO, MARCADOR_ANCHO, marcadorNegocio } from './marcadorNegocio'
+
+const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string
 
 /** Un punto ya listo para pintar: su color y lo que dice al pasarle el cursor. */
 export interface PuntoPintado {
@@ -22,57 +24,58 @@ interface Props {
     alto?: string
 }
 
-/**
- * Los negocios en un mapa (Leaflet con teselas de OpenStreetMap: no necesita llave). Cada punto es un círculo; al tocarlo
- * se abre el detalle del negocio. El mapa se crea una vez y solo se repintan los puntos.
- */
-export const MapaNegocios = ({ puntos, onSeleccionar, encuadre, alto = 'h-[34rem]' }: Props) => {
-    const contenedor = useRef<HTMLDivElement>(null)
-    const mapa = useRef<L.Map | null>(null)
-    const capa = useRef<L.LayerGroup | null>(null)
-    const ultimoEncuadre = useRef<string | null>(null)
-    // El manejador vive en una referencia: si cambia, los círculos ya pintados no se repintan solo por eso.
-    const alSeleccionar = useRef(onSeleccionar)
-    useEffect(() => {
-        alSeleccionar.current = onSeleccionar
-    })
+/** Encuadra todos los puntos una vez por cada cambio de `encuadre` que ya tenga algo que enseñar. */
+const Encuadrar = ({ puntos, encuadre }: { puntos: PuntoPintado[]; encuadre: string }) => {
+    const map = useMap()
+    const ultimo = useRef<string | null>(null)
 
     useEffect(() => {
-        if (!contenedor.current || mapa.current) return
-        const m = L.map(contenedor.current, { scrollWheelZoom: true }).setView([23.6, -102.5], 5)
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        }).addTo(m)
-        capa.current = L.layerGroup().addTo(m)
-        mapa.current = m
-        return () => {
-            m.remove()
-            mapa.current = null
-            capa.current = null
-            ultimoEncuadre.current = null
-        }
-    }, [])
+        if (!map || puntos.length === 0 || ultimo.current === encuadre) return
+        ultimo.current = encuadre
+        const limites = new google.maps.LatLngBounds()
+        for (const p of puntos) limites.extend({ lat: p.latitud, lng: p.longitud })
+        map.fitBounds(limites, 48)
+        // Con un solo punto fitBounds se acerca al máximo: se limita.
+        google.maps.event.addListenerOnce(map, 'idle', () => {
+            if ((map.getZoom() ?? 0) > 16) map.setZoom(16)
+        })
+    }, [map, puntos, encuadre])
 
-    useEffect(() => {
-        const m = mapa.current
-        const grupo = capa.current
-        if (!m || !grupo) return
-        grupo.clearLayers()
-
-        for (const p of puntos) {
-            L.circleMarker([p.latitud, p.longitud], { radius: 8, color: '#fff', weight: 2, fillColor: p.color, fillOpacity: 0.92 })
-                .bindTooltip(p.etiqueta)
-                .on('click', () => alSeleccionar.current(p.id))
-                .addTo(grupo)
-        }
-
-        // Se encuadra una vez por cada cambio de `encuadre` que ya tenga algo que enseñar.
-        if (puntos.length > 0 && ultimoEncuadre.current !== encuadre) {
-            ultimoEncuadre.current = encuadre
-            m.fitBounds(L.latLngBounds(puntos.map((p) => [p.latitud, p.longitud] as [number, number])), { padding: [32, 32], maxZoom: 16 })
-        }
-    }, [puntos, encuadre])
-
-    return <div ref={contenedor} className={`surface ${alto} w-full overflow-hidden`} role="application" aria-label="Mapa de negocios" />
+    return null
 }
+
+/** Un ícono por color, no uno por punto. Se crea al pintar el primero: antes de eso `google` aún no existe. */
+const iconosPorColor = new globalThis.Map<string, google.maps.Icon>()
+const iconoDe = (color: string): google.maps.Icon => {
+    let icono = iconosPorColor.get(color)
+    if (!icono) {
+        icono = {
+            url: marcadorNegocio(color),
+            scaledSize: new google.maps.Size(MARCADOR_ANCHO, MARCADOR_ALTO),
+            anchor: new google.maps.Point(MARCADOR_ANCHO / 2, MARCADOR_ALTO),
+        }
+        iconosPorColor.set(color, icono)
+    }
+    return icono
+}
+
+const Punto = ({ punto, onSeleccionar }: { punto: PuntoPintado; onSeleccionar: (id: string) => void }) => (
+    <Marker position={{ lat: punto.latitud, lng: punto.longitud }} title={punto.etiqueta} icon={iconoDe(punto.color)} onClick={() => onSeleccionar(punto.id)} />
+)
+
+/**
+ * Los negocios en un mapa de Google. Cada punto es el pin de tienda pintado del color de su categoría; al tocarlo se
+ * abre el detalle del negocio.
+ */
+export const MapaNegocios = ({ puntos, onSeleccionar, encuadre, alto = 'h-[34rem]' }: Props) => (
+    <div className={`surface ${alto} w-full overflow-hidden`} role="application" aria-label="Mapa de negocios">
+        <APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
+            <Map defaultCenter={{ lat: 23.6, lng: -102.5 }} defaultZoom={5} gestureHandling="greedy" clickableIcons={false} mapTypeControl={false} streetViewControl={false} fullscreenControl={false}>
+                <Encuadrar puntos={puntos} encuadre={encuadre} />
+                {puntos.map((p) => (
+                    <Punto key={p.id} punto={p} onSeleccionar={onSeleccionar} />
+                ))}
+            </Map>
+        </APIProvider>
+    </div>
+)
