@@ -39,6 +39,15 @@ export const getProspecto = async (id: string, signal?: AbortSignal): Promise<Ne
     }
 }
 
+/** Oculta el negocio (borrado lógico); el superadmin puede con cualquiera, también uno en alta o cliente. */
+export const eliminarProspecto = async (id: string): Promise<void> => {
+    try {
+        await adminApi.delete(`/admin/prospectos/${id}`)
+    } catch (error) {
+        throw normalizeApiError(error)
+    }
+}
+
 export const getResumenProspectos = async (signal?: AbortSignal): Promise<ResumenProspectos> => {
     try {
         const { data } = await adminApi.get<ResumenProspectos>('/admin/prospectos/resumen', { signal })

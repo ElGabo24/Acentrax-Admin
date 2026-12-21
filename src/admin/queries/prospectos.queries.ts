@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+    eliminarProspecto,
     activarCuestionario,
     getCuestionario,
     getCuestionarioActivo,
@@ -112,6 +113,19 @@ export const useActivarCuestionario = (opciones?: OpcionesMutacion<Cuestionario,
         mutationFn: activarCuestionario,
         onSuccess: async (...args) => {
             await invalidarCuestionarios()
+            return opciones?.onSuccess?.(...args)
+        },
+    })
+}
+
+/** Eliminar un negocio cambia la lista, el resumen, las métricas y el mapa: todo lo de prospectos. */
+export const useEliminarProspecto = (opciones?: OpcionesMutacion<void, string>) => {
+    const queryClient = useQueryClient()
+    return useMutation({
+        ...opciones,
+        mutationFn: eliminarProspecto,
+        onSuccess: async (...args) => {
+            await invalidar(queryClient, prospectosKeys.all)
             return opciones?.onSuccess?.(...args)
         },
     })
