@@ -5,19 +5,21 @@ import { mensajeDeError } from '@/api/apiError'
 import { Campo, inputClass } from '../components/Campo'
 import { PageHeader } from '../components/PageHeader'
 import { Pildora } from '../components/EstadoBadge'
+import type { AppDePrueba } from '../interfaces/pruebaPush.interface'
 import { useDispositivosDePrueba, useEnviarPushDePrueba } from '../queries/pruebaPush.queries'
 import { explicarErrorDePush } from '../utils/pruebaPush'
 
 export const PruebaPushPage = () => {
     const [correo, setCorreo] = useState('')
     const [buscado, setBuscado] = useState('')
+    const [app, setApp] = useState<AppDePrueba>('VENDIAA')
     const [titulo, setTitulo] = useState('Prueba de Vendiaa')
     const [mensaje, setMensaje] = useState('Si ves esto, las notificaciones funcionan.')
-    const consulta = useDispositivosDePrueba(buscado)
+    const consulta = useDispositivosDePrueba(buscado, app)
     const envio = useEnviarPushDePrueba()
 
     // El resultado del envío manda sobre la consulta mientras sea del mismo correo.
-    const datos = envio.data && envio.variables.correo === buscado ? envio.data : consulta.data
+    const datos = envio.data && envio.variables.correo === buscado && envio.variables.app === app ? envio.data : consulta.data
     const dispositivos = datos?.dispositivos ?? []
 
     const buscar = (e: FormEvent) => {
@@ -31,7 +33,7 @@ export const PruebaPushPage = () => {
     const enviar = (e: FormEvent) => {
         e.preventDefault()
         envio.mutate(
-            { correo: buscado, titulo: titulo.trim(), mensaje: mensaje.trim() },
+            { correo: buscado, app, titulo: titulo.trim(), mensaje: mensaje.trim() },
             {
                 onError: (error) => {
                     const texto = mensajeDeError(error, 'No se pudo enviar la prueba.')
@@ -49,6 +51,19 @@ export const PruebaPushPage = () => {
             />
 
             <form onSubmit={buscar} className="surface flex flex-wrap items-end gap-3 p-4">
+                <Campo etiqueta="App">
+                    <select
+                        className={inputClass}
+                        value={app}
+                        onChange={(e) => {
+                            envio.reset()
+                            setApp(e.target.value as AppDePrueba)
+                        }}
+                    >
+                        <option value="VENDIAA">Vendiaa</option>
+                        <option value="PROSPECTOS">Prospectos</option>
+                    </select>
+                </Campo>
                 <Campo etiqueta="Correo del usuario" className="min-w-64 flex-1">
                     <input type="email" required className={inputClass} value={correo} onChange={(e) => setCorreo(e.target.value)} />
                 </Campo>
@@ -84,7 +99,7 @@ export const PruebaPushPage = () => {
                             {dispositivos.length === 0 && (
                                 <tr>
                                     <td colSpan={4} className="py-10 text-center text-muted-foreground">
-                                        Este usuario no tiene dispositivos registrados. Debe iniciar sesión en la app y permitir los avisos.
+                                        Este usuario no tiene dispositivos registrados. Debe iniciar sesión en la app {app === 'PROSPECTOS' ? 'Prospectos' : 'Vendiaa'} y permitir los avisos.
                                     </td>
                                 </tr>
                             )}

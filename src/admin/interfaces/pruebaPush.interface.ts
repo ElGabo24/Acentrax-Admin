@@ -1,3 +1,5 @@
+export type AppDePrueba = 'VENDIAA' | 'PROSPECTOS'
+
 export interface DispositivoPrueba {
     id: number
     plataforma: 'ANDROID' | 'IOS' | 'WEB'
@@ -15,6 +17,7 @@ export interface PruebaPush {
 
 export interface PruebaPushRequest {
     correo: string
+    app: AppDePrueba
     titulo: string
     mensaje: string
 }
