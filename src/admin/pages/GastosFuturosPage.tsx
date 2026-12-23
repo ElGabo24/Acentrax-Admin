@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { GastosSection } from '../components/GastosSection'
 import { PageHeader } from '../components/PageHeader'
-import { StatTile } from '../components/StatTile'
+import { RepartoDinero } from '../components/RepartoDinero'
+import { Vistas } from '../components/Vistas'
 import type { ProyeccionGastos } from '../interfaces/finanzas.interface'
 import { useProyeccionGastos } from '../queries/finanzas.queries'
 import { CATEGORIA_LABEL, dinero, mesLabel, mesLargo } from '../utils/formato'
@@ -11,37 +13,41 @@ import { cuandoCae, resumirProyeccion } from '../utils/proyeccion'
 const MESES = 12
 const mxn = (n: number) => dinero(n, 'MXN', 0)
 
+const VISTAS = [
+    { clave: 'meses', etiqueta: 'Por mes' },
+    { clave: 'conceptos', etiqueta: 'Por concepto' },
+    { clave: 'anotados', etiqueta: 'Gastos anotados' },
+] as const
+type Vista = (typeof VISTAS)[number]['clave']
+
 const Totales = ({ datos }: { datos: ProyeccionGastos }) => {
-    const { promedio, mayor } = resumirProyeccion(datos)
-    const meses = datos.meses.length
+    const { promedio, mayor, categorias, totalPorCategoria } = resumirProyeccion(datos)
 
     return (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatTile
-                destacado
-                etiqueta={`Próximos ${meses} meses`}
-                valor={mxn(datos.total)}
-                detalle={`${mesLabel(datos.desde)} a ${mesLabel(datos.hasta)}`}
-                className="col-span-2 lg:col-span-1"
-            />
-            <StatTile etiqueta="Este mes" valor={mxn(datos.meses[0].total)} detalle={mesLargo(datos.meses[0].mes)} />
-            <StatTile etiqueta="Promedio al mes" valor={mxn(promedio)} />
-            <StatTile
-                etiqueta="Mes más caro"
-                valor={mxn(mayor.total)}
-                detalle={mesLargo(mayor.mes)}
-                className="col-span-2 lg:col-span-1"
-            />
-        </div>
+        <RepartoDinero
+            etiqueta={`Próximos ${datos.meses.length} meses`}
+            monto={datos.total}
+            frase={`En promedio ${mxn(promedio)} al mes. El más caro es ${mesLargo(mayor.mes)} con ${mxn(mayor.total)}.`}
+            nota={`De ${mesLabel(datos.desde)} a ${mesLabel(datos.hasta)}. Este mes: ${mxn(datos.meses[0].total)}.`}
+            formato={mxn}
+            renglones={[
+                ...categorias.map((c) => ({
+                    nombre: CATEGORIA_LABEL[c],
+                    monto: totalPorCategoria[c] ?? 0,
+                    parte: datos.total > 0 ? (totalPorCategoria[c] ?? 0) / datos.total : null,
+                    barra: 'bg-chart-1',
+                })),
+                { nombre: 'Total', monto: datos.total, parte: datos.total > 0 ? 1 : null, barra: 'bg-chart-1/55', fuerte: true, total: true },
+            ]}
+        />
     )
 }
 
-const Tablas = ({ datos }: { datos: ProyeccionGastos }) => {
+const Tablas = ({ datos, vista }: { datos: ProyeccionGastos; vista: Vista }) => {
     const { categorias, totalPorCategoria, mayor } = resumirProyeccion(datos)
     const meses = datos.meses.map((m) => m.mes)
 
-    return (
-        <>
+    return vista === 'meses' ? (
             <section className="surface overflow-hidden">
                 <h2 className="px-5 pt-5 pb-3 text-base font-semibold">Por mes</h2>
                 <div className="overflow-x-auto">
@@ -86,7 +92,7 @@ const Tablas = ({ datos }: { datos: ProyeccionGastos }) => {
                     </table>
                 </div>
             </section>
-
+    ) : (
             <section className="surface overflow-hidden">
                 <h2 className="px-5 pt-5 pb-3 text-base font-semibold">Por concepto</h2>
                 <div className="overflow-x-auto">
@@ -114,13 +120,14 @@ const Tablas = ({ datos }: { datos: ProyeccionGastos }) => {
                     </table>
                 </div>
             </section>
-        </>
     )
 }
 
 export const GastosFuturosPage = () => {
     const { data, isLoading, isError, refetch } = useProyeccionGastos(MESES)
     const hayGastos = !!data && data.conceptos.length > 0
+    const [elegida, setElegida] = useState<Vista>('meses')
+    const vista = hayGastos ? elegida : 'anotados'
 
     return (
         <div className="space-y-6">
@@ -144,10 +151,14 @@ export const GastosFuturosPage = () => {
                 </p>
             )}
 
-            {/* Siempre en el mismo lugar: así sus diálogos no se cierran al cambiar la proyección. */}
-            <GastosSection />
+            {hayGastos && <Vistas etiqueta="Detalle" vistas={VISTAS} actual={vista} onCambio={setElegida} />}
 
-            {hayGastos && <Tablas datos={data} />}
+            {/* Oculta y no desmontada: así sus diálogos no se cierran al cambiar la proyección. */}
+            <div className={cn(vista !== 'anotados' && 'hidden')}>
+                <GastosSection />
+            </div>
+
+            {hayGastos && vista !== 'anotados' && <Tablas datos={data} vista={vista} />}
 
             <p className="text-xs text-muted-foreground">
                 En la proyección, los gastos anuales se reparten en 12 meses.

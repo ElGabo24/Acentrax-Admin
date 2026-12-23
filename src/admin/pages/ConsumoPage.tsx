@@ -3,38 +3,44 @@ import { AlertTriangle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { mensajeDeError } from '@/api/apiError'
+import { ConsumoDinero } from '../components/ConsumoDinero'
 import { ConsumoDistribuidores, ConsumoPorEmpresa, ConsumoPorPlan } from '../components/ConsumoTablas'
 import { PageHeader } from '../components/PageHeader'
-import { StatTile } from '../components/StatTile'
 import { TarifasSection } from '../components/TarifasSection'
+import { Vistas } from '../components/Vistas'
 import { useConsumo } from '../queries/consumo.queries'
 import { leerEstado } from '../utils/calculadoraGuardado'
 import { ultimosMeses } from '../utils/consumo'
-import { dinero, mesLargo } from '../utils/formato'
+import { mesLargo } from '../utils/formato'
+
+const VISTAS = [
+    { clave: 'empresas', etiqueta: 'Por empresa' },
+    { clave: 'planes', etiqueta: 'Por plan' },
+    { clave: 'distribuidores', etiqueta: 'Distribuidores' },
+    { clave: 'tarifas', etiqueta: 'Tarifas' },
+] as const
 
 export const ConsumoPage = () => {
+    const [vista, setVista] = useState<(typeof VISTAS)[number]['clave']>('empresas')
     const [meses] = useState(() => ultimosMeses(new Date(), 12))
     const [mes, setMes] = useState(meses[0])
     // El uso supuesto con que se compara es el que quedó guardado en la calculadora.
     const [supuestos] = useState(() => leerEstado().supuestos)
     const { data, isLoading, error, isFetching, refetch } = useConsumo(mes)
 
-    const totales = data?.totales
-    const consumo = totales ? totales.costoMensajes + totales.costoIa + totales.costoTimbres : 0
-
     return (
         <div className="space-y-6">
             <PageHeader
                 titulo="Consumo real"
-                descripcion="Lo que de verdad gastó cada empresa y lo que le toca a cada distribuidor."
+                descripcion="Cuánto cobraste, en qué se fue y cuánto te quedó."
                 accion={
-                    <select aria-label="Mes" className="field font-medium capitalize" value={mes} onChange={(e) => setMes(e.target.value)}>
-                        {meses.map((m) => <option key={m} value={m}>{mesLargo(m)}</option>)}
+                    <select aria-label="Mes" className="field font-medium" value={mes} onChange={(e) => setMes(e.target.value)}>
+                        {meses.map((m) => <option key={m} value={m}>{mesLargo(m).replace(/^./, (c) => c.toUpperCase())}</option>)}
                     </select>
                 }
             />
 
-            {!data || !totales ? (
+            {!data ? (
                 isLoading ? (
                     <p className="surface p-5 text-sm text-muted-foreground">Cargando…</p>
                 ) : (
@@ -49,32 +55,7 @@ export const ConsumoPage = () => {
                         <p className="text-xs text-muted-foreground">Mes en curso: las cifras todavía van a subir.</p>
                     )}
 
-                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                        <StatTile
-                            destacado
-                            negativo={totales.queda < 0}
-                            etiqueta="Queda"
-                            valor={dinero(totales.queda)}
-                            detalle="Antes de gastos fijos e impuestos"
-                            className="col-span-2 lg:col-span-1"
-                        />
-                        <StatTile
-                            etiqueta="Ingreso cobrado"
-                            valor={dinero(totales.ingreso)}
-                            detalle={`Stripe estimado: ${dinero(totales.comisionPasarela)}`}
-                        />
-                        <StatTile
-                            etiqueta="Consumo"
-                            valor={dinero(consumo)}
-                            detalle={`WhatsApp ${dinero(totales.costoMensajes)} · IA ${dinero(totales.costoIa)} · Timbres ${dinero(totales.costoTimbres)}`}
-                        />
-                        <StatTile
-                            etiqueta="Distribuidores"
-                            valor={dinero(totales.comisionDistribuidor)}
-                            detalle="Comisión generada en el mes"
-                            className="col-span-2 lg:col-span-1"
-                        />
-                    </div>
+                    <ConsumoDinero totales={data.totales} />
 
                     {data.avisos.length > 0 && (
                         <ul role="note" className="space-y-1 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs">
@@ -86,10 +67,12 @@ export const ConsumoPage = () => {
                         </ul>
                     )}
 
-                    <ConsumoPorPlan datos={data} supuestos={supuestos} />
-                    <ConsumoPorEmpresa datos={data} />
-                    <ConsumoDistribuidores datos={data} />
-                    <TarifasSection key={data.tarifas.updatedAt} tarifas={data.tarifas} />
+                    <Vistas etiqueta="Detalle" vistas={VISTAS} actual={vista} onCambio={setVista} />
+
+                    {vista === 'empresas' && <ConsumoPorEmpresa datos={data} />}
+                    {vista === 'planes' && <ConsumoPorPlan datos={data} supuestos={supuestos} />}
+                    {vista === 'distribuidores' && <ConsumoDistribuidores datos={data} />}
+                    {vista === 'tarifas' && <TarifasSection key={data.tarifas.updatedAt} tarifas={data.tarifas} />}
                 </div>
             )}
         </div>

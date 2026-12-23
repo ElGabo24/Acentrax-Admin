@@ -4,10 +4,13 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import type { FinanzasMes } from '../interfaces/finanzas.interface'
 import { useFinanzas } from '../queries/finanzas.queries'
-import { aFechaIso, dinero, mesLabel } from '../utils/formato'
+import { aFechaIso, dinero, mesLabel, mesLargo, fraseDeMargen } from '../utils/formato'
 import { Pildora } from './EstadoBadge'
 import { GraficaFinanzas } from './GraficaFinanzas'
-import { StatTile } from './StatTile'
+import { ComisionesSection } from './ComisionesSection'
+import { GastosSection } from './GastosSection'
+import { RepartoDinero } from './RepartoDinero'
+import { Vistas } from './Vistas'
 
 const RANGOS = [3, 6, 12] as const
 
@@ -37,12 +40,7 @@ const SelectorRango = ({ valor, onChange }: { valor: number; onChange: (n: (type
 )
 
 const Esqueleto = () => (
-    <div className="space-y-4" aria-busy="true">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => <div key={i} className="h-[94px] animate-pulse rounded-xl border bg-muted/60" />)}
-        </div>
-        <div className="h-80 animate-pulse rounded-xl border bg-muted/60" />
-    </div>
+    <div aria-busy="true" className="h-48 animate-pulse rounded-xl border bg-muted/60" />
 )
 
 const Tabla = ({
@@ -107,7 +105,14 @@ const Tabla = ({
     </div>
 )
 
+const VISTAS = [
+    { clave: 'meses', etiqueta: 'Mes a mes' },
+    { clave: 'gastos', etiqueta: 'Gastos' },
+    { clave: 'pasarela', etiqueta: 'Comisiones de pasarela' },
+] as const
+
 export const ResumenFinanciero = () => {
+    const [vista, setVista] = useState<(typeof VISTAS)[number]['clave']>('meses')
     const [nMeses, setNMeses] = useState<(typeof RANGOS)[number]>(6)
     const [seleccionado, setSeleccionado] = useState<string | null>(null)
 
@@ -121,101 +126,83 @@ export const ResumenFinanciero = () => {
 
     const meses = data?.meses ?? []
     const mes = meses.find((m) => m.mes === seleccionado) ?? meses.at(-1)
-
-    if (isError && !data) {
-        return (
-            <section className="surface p-5 text-sm">
-                <p className="text-destructive">No se pudieron cargar las finanzas.</p>
-                <Button variant="outline" size="sm" className="mt-3" onClick={() => void refetch()}>Reintentar</Button>
-            </section>
-        )
-    }
-
-    if (isLoading) return <Esqueleto />
-
-    if (!data || !mes) {
-        return <p className="surface p-5 text-sm text-muted-foreground">Sin datos en este rango.</p>
-    }
-
-    const margen = mes.ingresoBruto > 0 ? Math.round((mes.utilidadNeta / mes.ingresoBruto) * 100) : null
+    const parte = (n: number) => (mes && mes.ingresoBruto > 0 ? n / mes.ingresoBruto : null)
 
     return (
-        <section className={cn('space-y-4', isFetching && 'opacity-70')}>
-            {/* Los filtros, en una sola fila arriba de lo que acotan. */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base font-semibold">Resumen de</h2>
-                    <select
-                        aria-label="Mes"
-                        className="field font-medium capitalize"
-                        value={mes.mes}
-                        onChange={(e) => setSeleccionado(e.target.value)}
-                    >
-                        {[...meses].reverse().map((m) => <option key={m.mes} value={m.mes}>{mesLabel(m.mes)}</option>)}
-                    </select>
-                    {mes.mes === mesEnCurso && <Pildora className="bg-secondary text-secondary-foreground">En curso</Pildora>}
+        <div className="space-y-6">
+            {data && mes ? (
+                <div className={cn('space-y-3', isFetching && 'opacity-70')}>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <select aria-label="Mes" className="field font-medium" value={mes.mes} onChange={(e) => setSeleccionado(e.target.value)}>
+                                {[...meses].reverse().map((m) => <option key={m.mes} value={m.mes}>{mesLargo(m.mes).replace(/^./, (c) => c.toUpperCase())}</option>)}
+                            </select>
+                            {mes.mes === mesEnCurso && <Pildora className="bg-secondary text-secondary-foreground">En curso</Pildora>}
+                        </div>
+                        <SelectorRango
+                            valor={nMeses}
+                            onChange={(n) => {
+                                setNMeses(n)
+                                setSeleccionado(null)
+                            }}
+                        />
+                    </div>
+
+                    <RepartoDinero
+                        etiqueta="Utilidad neta"
+                        monto={mes.utilidadNeta}
+                        frase={fraseDeMargen(mes.ingresoBruto, mes.utilidadNeta)}
+                        nota={`${mes.pagos} ${mes.pagos === 1 ? 'pago' : 'pagos'} en el mes. La comisión es estimada.`}
+                        formato={dineroMxn}
+                        renglones={[
+                            { nombre: 'Ingreso bruto', monto: mes.ingresoBruto, parte: parte(mes.ingresoBruto), barra: 'bg-chart-1', fuerte: true },
+                            { nombre: 'Comisión de pasarela', monto: -mes.comisionEstimada, parte: parte(mes.comisionEstimada), barra: 'bg-chart-1/55' },
+                            { nombre: 'Gastos operativos', monto: -mes.gastosOperativos, parte: parte(mes.gastosOperativos), barra: 'bg-chart-1/55' },
+                            { nombre: 'Utilidad neta', monto: mes.utilidadNeta, parte: parte(Math.max(mes.utilidadNeta, 0)), barra: 'bg-chart-2', fuerte: true, total: true },
+                        ]}
+                    />
+
+                    {mes.estimacionIncompleta && (
+                        <p role="note" className="flex gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-foreground/80">
+                            <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning" /> {NOTA_INCOMPLETA}
+                        </p>
+                    )}
                 </div>
-                <SelectorRango
-                    valor={nMeses}
-                    onChange={(n) => {
-                        setNMeses(n)
-                        setSeleccionado(null)
-                    }}
-                />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <StatTile
-                    etiqueta="Ingreso bruto"
-                    valor={dineroMxn(mes.ingresoBruto)}
-                    detalle={`${mes.pagos} ${mes.pagos === 1 ? 'pago' : 'pagos'}`}
-                />
-                {/* "Estimada" va a la vista siempre, no en un tooltip: es lo que hace honesto el número. */}
-                <StatTile
-                    etiqueta="Comisión de pasarela"
-                    valor={`${mes.comisionEstimada > 0 ? '−' : ''}${dineroMxn(mes.comisionEstimada)}`}
-                    detalle="Estimada, no es el cobro exacto"
-                />
-                <StatTile
-                    etiqueta="Gastos operativos"
-                    valor={`${mes.gastosOperativos > 0 ? '−' : ''}${dineroMxn(mes.gastosOperativos)}`}
-                    detalle="Recurrentes y puntuales"
-                    className="col-span-2 lg:col-span-1"
-                />
-                <StatTile
-                    destacado
-                    negativo={mes.utilidadNeta < 0}
-                    etiqueta="Utilidad neta"
-                    valor={dineroMxn(mes.utilidadNeta)}
-                    detalle={margen === null ? 'Sin ingresos este mes' : `Margen de ${margen}%`}
-                    // En el móvil encabeza la cuadrícula; en pantalla ancha cierra la fila, como el resultado de la resta.
-                    className="order-first col-span-2 lg:order-none lg:col-span-1"
-                />
-            </div>
-
-            {mes.estimacionIncompleta && (
-                <p role="note" className="flex gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-foreground/80">
-                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning" /> {NOTA_INCOMPLETA}
-                </p>
+            ) : isLoading ? (
+                <Esqueleto />
+            ) : isError ? (
+                <section className="surface p-5 text-sm">
+                    <p className="text-destructive">No se pudieron cargar las finanzas.</p>
+                    <Button variant="outline" size="sm" className="mt-3" onClick={() => void refetch()}>Reintentar</Button>
+                </section>
+            ) : (
+                <p className="surface p-5 text-sm text-muted-foreground">Sin datos en este rango.</p>
             )}
 
-            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-                <section className="surface p-5 xl:sticky xl:top-4">
-                    <h3 className="text-base font-semibold">Ingreso y utilidad por mes</h3>
-                    <p className="mb-4 text-xs text-muted-foreground">Elige un mes para ver su resumen arriba.</p>
-                    <GraficaFinanzas meses={meses} seleccionado={mes.mes} onSeleccionar={setSeleccionado} mesEnCurso={mesEnCurso} />
-                </section>
+            <Vistas etiqueta="Detalle" vistas={VISTAS} actual={vista} onCambio={setVista} />
 
-                <section className="surface overflow-hidden">
-                    <div className="px-5 pt-5 pb-3">
-                        <h3 className="text-base font-semibold">Detalle por mes</h3>
-                        <p className="text-xs text-muted-foreground">* La comisión es una estimación.</p>
+            {vista === 'meses' && data && mes && (
+                <>
+                    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+                        <section className="surface p-5">
+                            <h3 className="text-base font-semibold">Ingreso y utilidad por mes</h3>
+                            <p className="mb-4 text-xs text-muted-foreground">Elige un mes para ver su resumen arriba.</p>
+                            <GraficaFinanzas meses={meses} seleccionado={mes.mes} onSeleccionar={setSeleccionado} mesEnCurso={mesEnCurso} />
+                        </section>
+
+                        <section className="surface overflow-hidden">
+                            <div className="px-5 pt-5 pb-3">
+                                <h3 className="text-base font-semibold">Detalle por mes</h3>
+                                <p className="text-xs text-muted-foreground">* La comisión es una estimación.</p>
+                            </div>
+                            <Tabla meses={meses} totales={data.totales} seleccionado={mes.mes} onSeleccionar={setSeleccionado} />
+                        </section>
                     </div>
-                    <Tabla meses={meses} totales={data.totales} seleccionado={mes.mes} onSeleccionar={setSeleccionado} />
-                </section>
-            </div>
-
-            <p className="text-xs text-muted-foreground">{data.advertencia}</p>
-        </section>
+                    <p className="text-xs text-muted-foreground">{data.advertencia}</p>
+                </>
+            )}
+            {vista === 'gastos' && <GastosSection />}
+            {vista === 'pasarela' && <ComisionesSection />}
+        </div>
     )
 }

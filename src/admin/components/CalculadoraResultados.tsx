@@ -2,8 +2,8 @@ import { cn } from '@/lib/utils'
 import {
     ESCALAS, proyectar, puntoDeEquilibrio, resumenPlan, type PlanSim, type Supuestos, type Tarifa,
 } from '../utils/calculadora'
-import { dinero } from '../utils/formato'
-import { StatTile } from './StatTile'
+import { dinero, fraseDeMargen } from '../utils/formato'
+import { RepartoDinero } from './RepartoDinero'
 
 interface Props {
     planes: PlanSim[]
@@ -30,71 +30,46 @@ export const CalculadoraTotales = ({ planes, supuestos, tarifa }: Props) => {
     const hoy = proyectar(supuestos.negocios, planes, supuestos, tarifa)
     const equilibrio = puntoDeEquilibrio(planes, supuestos, tarifa)
     const sinRedes = puntoDeEquilibrio(planes, supuestos, tarifa, false)
+    const parte = (n: number) => (hoy.ingreso > 0 ? n / hoy.ingreso : null)
+    const gasto = (nombre: string, monto: number) => ({ nombre, monto: -monto, parte: parte(monto), barra: 'bg-chart-1/55' })
 
     return (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatTile
-                destacado
-                negativo={hoy.utilidad < 0}
-                etiqueta={`Utilidad al mes con ${clientes(supuestos.negocios)}`}
-                valor={mxn(hoy.utilidad)}
-                detalle={hoy.margen === null ? 'Sin ingresos' : `Margen de ${pct(hoy.margen)}, antes de impuestos`}
-                className="col-span-2 lg:col-span-1"
-            />
-            <StatTile etiqueta="Ingreso al mes" valor={mxn(hoy.ingreso)} detalle="Planes y complementos, sin IVA" />
-            <StatTile etiqueta="Gasto al mes" valor={mxn(hoy.costos)} detalle="Todo lo de la tabla de abajo" />
-            <StatTile
-                etiqueta="Punto de equilibrio"
-                valor={equilibrio === null ? 'No se alcanza' : clientes(equilibrio)}
-                detalle={sinRedes === null ? 'Tampoco sin redes' : `${sinRedes.toLocaleString('es-MX')} sin contar redes`}
-                className="col-span-2 lg:col-span-1"
-            />
-        </div>
+        <RepartoDinero
+            etiqueta={`Utilidad al mes con ${clientes(supuestos.negocios)}`}
+            monto={hoy.utilidad}
+            frase={fraseDeMargen(hoy.ingreso, hoy.utilidad)}
+            nota={
+                <>
+                    Al año: {mxn(hoy.utilidad * 12)}, antes de impuestos. Consumos: Stripe, WhatsApp, IA y facturas.
+                    <br />
+                    {equilibrio === null ? 'No se alcanza el punto de equilibrio' : `Dejas de perder con ${clientes(equilibrio)}`}
+                    {sinRedes !== null && ` (${sinRedes.toLocaleString('es-MX')} sin contar redes)`}.
+                </>
+            }
+            formato={mxn}
+            renglones={[
+                { nombre: 'Ingreso', monto: hoy.ingreso, parte: parte(hoy.ingreso), barra: 'bg-chart-1', fuerte: true },
+                gasto('Infraestructura', hoy.infra),
+                gasto('Consumos', hoy.consumos),
+                gasto('Distribuidor', hoy.distribuidor),
+                gasto('Redes sociales', hoy.redes),
+                gasto('Otros gastos', hoy.otros),
+                { nombre: 'Utilidad', monto: hoy.utilidad, parte: parte(Math.max(hoy.utilidad, 0)), barra: 'bg-chart-2', fuerte: true, total: true },
+            ]}
+        />
     )
 }
 
-export const CalculadoraResultados = ({ planes, supuestos, tarifa }: Props) => {
-    const hoy = proyectar(supuestos.negocios, planes, supuestos, tarifa)
+export type VistaResultados = 'cliente' | 'plan' | 'crecer'
+
+export const CalculadoraResultados = ({ planes, supuestos, tarifa, vista }: Props & { vista: VistaResultados }) => {
     const resumen = planes.map((p) => resumenPlan(p, supuestos, tarifa))
     const escalas = [...new Set([...ESCALAS, supuestos.negocios])].sort((a, b) => a - b).map((n) => proyectar(n, planes, supuestos, tarifa))
-    const gastos = [
-        { nombre: 'Infraestructura', monto: hoy.infra },
-        { nombre: 'Consumos (Stripe, WhatsApp, IA, facturas)', monto: hoy.consumos },
-        { nombre: 'Distribuidor', monto: hoy.distribuidor },
-        { nombre: 'Redes sociales', monto: hoy.redes },
-        { nombre: 'Otros gastos', monto: hoy.otros },
-    ]
     const mayor = supuestos.infra.reduce((m, t) => Math.max(m, t.hasta), 0)
 
     return (
         <>
-            <Seccion titulo="En qué se va" detalle={`Gasto de un mes con ${clientes(supuestos.negocios)}.`}>
-                <table className="data-table">
-                    <thead>
-                        <tr><th>Gasto</th><th className="text-right">Al mes</th><th className="text-right">Al año</th><th className="text-right">Del ingreso</th></tr>
-                    </thead>
-                    <tbody>
-                        {gastos.map((g) => (
-                            <tr key={g.nombre}>
-                                <td>{g.nombre}</td>
-                                <td className="text-right tabular-nums">{mxn(g.monto)}</td>
-                                <td className="text-right text-muted-foreground tabular-nums">{mxn(g.monto * 12)}</td>
-                                <td className="text-right text-muted-foreground tabular-nums">{pct(hoy.ingreso > 0 ? g.monto / hoy.ingreso : null)}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                    <tfoot>
-                        <tr className="border-t bg-muted/40 font-semibold">
-                            <td className="px-4 py-3">Total</td>
-                            <td className="px-4 py-3 text-right tabular-nums">{mxn(hoy.costos)}</td>
-                            <td className="px-4 py-3 text-right tabular-nums">{mxn(hoy.costos * 12)}</td>
-                            <td className="px-4 py-3 text-right tabular-nums">{pct(hoy.ingreso > 0 ? hoy.costos / hoy.ingreso : null)}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </Seccion>
-
-            <Seccion
+            {vista === 'cliente' && <Seccion
                 titulo="Costo por cliente"
                 detalle={`Un mes con ${supuestos.usoPct} % de los cupos, pagando distribuidor y apartando ${supuestos.redesPct} % para redes.`}
             >
@@ -119,9 +94,9 @@ export const CalculadoraResultados = ({ planes, supuestos, tarifa }: Props) => {
                         ))}
                     </tbody>
                 </table>
-            </Seccion>
+            </Seccion>}
 
-            <Seccion
+            {vista === 'plan' && <Seccion
                 titulo="Cuánto deja cada plan"
                 detalle={`El peor caso gasta todos los cupos y paga distribuidor y redes. Comisión: total por cliente en ${supuestos.distMeses} meses. Tope: lo máximo en redes para conseguir un cliente (lo que deja en 3 meses).`}
             >
@@ -153,9 +128,9 @@ export const CalculadoraResultados = ({ planes, supuestos, tarifa }: Props) => {
                         ))}
                     </tbody>
                 </table>
-            </Seccion>
+            </Seccion>}
 
-            <Seccion titulo="Al crecer" detalle="El mismo reparto de planes con distinto número de clientes, al mes.">
+            {vista === 'crecer' && <Seccion titulo="Al crecer" detalle="El mismo reparto de planes con distinto número de clientes, al mes.">
                 <table className="data-table">
                     <thead>
                         <tr>
@@ -178,9 +153,9 @@ export const CalculadoraResultados = ({ planes, supuestos, tarifa }: Props) => {
                         ))}
                     </tbody>
                 </table>
-            </Seccion>
+            </Seccion>}
 
-            {escalas.some((e) => e.negocios > mayor) && (
+            {vista === 'crecer' && escalas.some((e) => e.negocios > mayor) && (
                 <p className="text-xs text-muted-foreground">
                     Arriba de {mayor.toLocaleString('es-MX')} clientes se usa el último escalón de infraestructura.
                 </p>

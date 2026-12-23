@@ -29,8 +29,8 @@ const Confirmacion = ({ agente, onClose }: { agente: AdminAgente; onClose: () =>
                 </DialogTitle>
                 <DialogDescription>
                     {aDistribuidor
-                        ? 'Se le calculará comisión por las empresas que nacieron de sus negocios, también las que ya existen.'
-                        : 'Dejará de calcularse comisión por sus empresas, también en los meses pasados.'}
+                        ? 'Ganará comisión por lo que paguen desde hoy las empresas que nacieron de sus negocios. No puede estar en un equipo.'
+                        : 'Dejará de calcularse comisión por sus empresas. Primero hay que pagarle lo que tenga pendiente.'}
                 </DialogDescription>
             </div>
             {cambiar.error && (

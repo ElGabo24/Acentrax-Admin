@@ -1,6 +1,12 @@
 import { adminApi } from '@/api/AdminApi'
 import { normalizeApiError } from '@/api/apiError'
-import type { AdminAgente, AgentePayload, TipoAgente } from '../../interfaces/prospectos.interface'
+import type {
+    AdminAgente,
+    AgentePayload,
+    CorteDistribuidor,
+    PagoComisionPayload,
+    TipoAgente,
+} from '../../interfaces/prospectos.interface'
 
 export const getAgentes = async (signal?: AbortSignal): Promise<AdminAgente[]> => {
     try {
@@ -71,6 +77,34 @@ export const vincularAgente = async (userId: string, companeroId: string): Promi
 export const desvincularAgente = async (userId: string): Promise<AdminAgente> => {
     try {
         const { data } = await adminApi.delete<AdminAgente>(`/admin/agentes/${userId}/equipo`)
+        return data
+    } catch (error) {
+        throw normalizeApiError(error)
+    }
+}
+
+export const getCortes = async (signal?: AbortSignal): Promise<CorteDistribuidor[]> => {
+    try {
+        const { data } = await adminApi.get<CorteDistribuidor[]>('/admin/agentes/comisiones', { signal })
+        return data
+    } catch (error) {
+        throw normalizeApiError(error)
+    }
+}
+
+/** Registra una transferencia ya hecha desde el banco. */
+export const registrarPagoComision = async (userId: string, payload: PagoComisionPayload): Promise<void> => {
+    try {
+        await adminApi.post(`/admin/agentes/${userId}/comisiones`, payload)
+    } catch (error) {
+        throw normalizeApiError(error)
+    }
+}
+
+/** La CLABE completa; el servidor anota quién la vio. */
+export const getCuentaCompleta = async (userId: string): Promise<{ titular: string; banco: string; clabe: string }> => {
+    try {
+        const { data } = await adminApi.get<{ titular: string; banco: string; clabe: string }>(`/admin/agentes/${userId}/cuenta`)
         return data
     } catch (error) {
         throw normalizeApiError(error)

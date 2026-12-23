@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest'
 import type { AdminPlan } from '../interfaces/plan.interface'
 import {
     infraPara, PLANES_PROPUESTA, planesDelSistema, planesSinTope, proyectar, puntoDeEquilibrio, resumenPlan,
-    SUPUESTOS_BASE as s, TARIFA_STRIPE as tarifa, tarifaDe,
+    SUPUESTOS_BASE, TARIFA_STRIPE as tarifa, tarifaDe,
 } from './calculadora'
 
-// Las cifras esperadas son las de docs/futuro/Planes-complementos-y-utilidad.docx.
+// Las cifras esperadas son las de docs/futuro/Planes-complementos-y-utilidad.docx, que usa 20 % en todos los meses.
+const s = { ...SUPUESTOS_BASE, distPrimerPct: 20 }
 const plan = (id: string) => PLANES_PROPUESTA.find((p) => p.id === id)!
 const pct = (n: number | null) => Math.round(n! * 100)
 
@@ -60,7 +61,15 @@ describe('puntoDeEquilibrio', () => {
     })
 
     it('es nulo si cada cliente pierde dinero', () => {
-        expect(puntoDeEquilibrio(PLANES_PROPUESTA, { ...s, distPct: 100, distClientesPct: 100 }, tarifa)).toBeNull()
+        expect(puntoDeEquilibrio(PLANES_PROPUESTA, { ...s, distPrimerPct: 100, distPct: 100, distClientesPct: 100 }, tarifa)).toBeNull()
+    })
+})
+
+describe('comisión del primer pago', () => {
+    it('30 y luego 20 da un promedio mayor que 20 parejo', () => {
+        const base = resumenPlan(plan('LOCAL'), s, tarifa).comisionPorCliente
+        const nueva = resumenPlan(plan('LOCAL'), SUPUESTOS_BASE, tarifa).comisionPorCliente
+        expect(nueva / base).toBeCloseTo((30 + 20 * 5) / (20 * 6))
     })
 })
 

@@ -3,6 +3,7 @@ export interface TarifasPlataforma {
     tipoCambio: number
     distribuidorPorcentaje: number
     distribuidorMeses: number
+    distribuidorPrimerPorcentaje: number
     /** Pesos por timbre; se cambia en Facturación. */
     costoTimbre: number
     updatedAt: string
@@ -11,7 +12,7 @@ export interface TarifasPlataforma {
 /** Cuerpo de `PUT /admin/finanzas/tarifas`. */
 export type TarifasPayload = Pick<
     TarifasPlataforma,
-    'whatsappUsd' | 'tipoCambio' | 'distribuidorPorcentaje' | 'distribuidorMeses'
+    'whatsappUsd' | 'tipoCambio' | 'distribuidorPorcentaje' | 'distribuidorMeses' | 'distribuidorPrimerPorcentaje'
 >
 
 export interface Cupo {
