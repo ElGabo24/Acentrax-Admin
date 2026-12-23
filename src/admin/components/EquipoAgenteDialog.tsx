@@ -31,7 +31,7 @@ const Contenido = ({ agente, agentes, onClose }: { agente: AdminAgente; agentes:
 
     // Quien ya está en otro equipo no se puede vincular con alguien más sin sacarlo antes: el servidor lo rechaza.
     const posibles = agentes.filter(
-        (a) => a.userId !== agente.userId && a.activo && (a.equipoId === null || a.equipoId === agente.equipoId) && !companeros.includes(a)
+        (a) => a.userId !== agente.userId && a.activo && a.tipo === 'PROPIO' && (a.equipoId === null || a.equipoId === agente.equipoId) && !companeros.includes(a)
     )
     const [companeroId, setCompaneroId] = useState('')
 

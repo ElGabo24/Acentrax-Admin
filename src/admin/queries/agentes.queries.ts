@@ -5,17 +5,21 @@ import {
     crearAgente,
     desvincularAgente,
     getAgentes,
+    getCortes,
+    getCuentaCompleta,
+    registrarPagoComision,
     promoverAgente,
     restablecerContraseniaAgente,
     vincularAgente,
 } from '../actions/prospectos/agentes.actions'
-import type { AdminAgente, AgentePayload, TipoAgente } from '../interfaces/prospectos.interface'
+import type { AdminAgente, AgentePayload, PagoComisionPayload, TipoAgente } from '../interfaces/prospectos.interface'
 import { prospectosKeys } from './prospectos.queries'
 import { invalidar, type OpcionesMutacion } from './shared'
 
 export const agentesKeys = {
     all: ['admin', 'agentes'] as const,
     list: () => [...agentesKeys.all, 'list'] as const,
+    cortes: () => [...agentesKeys.all, 'cortes'] as const,
 }
 
 export const agentesQueryOptions = () =>
@@ -30,7 +34,7 @@ export const useAgentes = () => useQuery(agentesQueryOptions())
 const useInvalidarAgentes = () => {
     const queryClient = useQueryClient()
     // Un agente nuevo o dado de baja también mueve los filtros y los conteos de prospectos.
-    return () => invalidar(queryClient, agentesKeys.list(), prospectosKeys.resumen())
+    return () => invalidar(queryClient, agentesKeys.list(), agentesKeys.cortes(), prospectosKeys.resumen())
 }
 
 export const useCrearAgente = (opciones?: OpcionesMutacion<AdminAgente, AgentePayload>) => {
@@ -113,3 +117,22 @@ export const useDesvincularAgente = (opciones?: OpcionesMutacion<AdminAgente, st
         },
     })
 }
+
+export const useCortes = () =>
+    useQuery({ queryKey: agentesKeys.cortes(), queryFn: ({ signal }) => getCortes(signal) })
+
+export const useRegistrarPagoComision = (
+    opciones?: OpcionesMutacion<void, { userId: string; payload: PagoComisionPayload }>
+) => {
+    const queryClient = useQueryClient()
+    return useMutation({
+        ...opciones,
+        mutationFn: ({ userId, payload }: { userId: string; payload: PagoComisionPayload }) =>
+            registrarPagoComision(userId, payload),
+        // Si falla suele ser porque el corte cambió: se repide igual.
+        onSettled: () => invalidar(queryClient, agentesKeys.cortes()),
+    })
+}
+
+/** Mutación y no consulta: la CLABE no debe quedarse en la caché. */
+export const useVerCuenta = () => useMutation({ mutationFn: getCuentaCompleta, gcTime: 0 })

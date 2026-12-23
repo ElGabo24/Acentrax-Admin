@@ -1,4 +1,4 @@
-import type { ConsumoEmpresa, Cupo, TarifasPlataforma } from '../interfaces/consumo.interface'
+import type { ConsumoEmpresa, ConsumoPlataforma, Cupo, TarifasPlataforma } from '../interfaces/consumo.interface'
 import { costoPlan, TARIFA_STRIPE, type Supuestos } from './calculadora'
 
 export const consumoDe = (e: ConsumoEmpresa) => e.costoMensajes + e.costoIa + e.costoTimbres
@@ -52,3 +52,13 @@ export const ultimosMeses = (hoy: Date, n: number): string[] =>
         const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1)
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
     })
+
+/** En qué se va lo cobrado, en el orden en que se descuenta. */
+export const repartoDe = (t: ConsumoPlataforma['totales']) =>
+    [
+        { clave: 'stripe', nombre: 'Stripe (estimado)', monto: t.comisionPasarela },
+        { clave: 'whatsapp', nombre: 'WhatsApp', monto: t.costoMensajes },
+        { clave: 'ia', nombre: 'Lecturas con IA', monto: t.costoIa },
+        { clave: 'timbres', nombre: 'Timbres', monto: t.costoTimbres },
+        { clave: 'distribuidores', nombre: 'Distribuidores', monto: t.comisionDistribuidor },
+    ].map((r) => ({ ...r, parte: t.ingreso > 0 ? r.monto / t.ingreso : 0 }))

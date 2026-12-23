@@ -20,6 +20,7 @@ export interface Supuestos {
     negocios: number
     usoPct: number
     anualPct: number
+    distPrimerPct: number
     distPct: number
     distMeses: number
     distClientesPct: number
@@ -55,6 +56,7 @@ export const SUPUESTOS_BASE: Supuestos = {
     negocios: 100,
     usoPct: 35,
     anualPct: 30,
+    distPrimerPct: 30,
     distPct: 20,
     distMeses: 6,
     distClientesPct: 30,
@@ -117,13 +119,17 @@ export const tarifaDe = (s: Supuestos, guardada: Tarifa = TARIFA_STRIPE): Tarifa
     fijo: s.pasarelaFijo ?? guardada.fijo,
 })
 
+/** El primer mes paga distinto: esto es el promedio de los meses con comisión. */
+const comisionMedia = (s: Supuestos) =>
+    s.distMeses > 0 ? (s.distPrimerPct + s.distPct * (s.distMeses - 1)) / s.distMeses : 0
+
 export const costoPlan = (plan: PlanSim, s: Supuestos, tarifa: Tarifa, usoPct = s.usoPct) => {
     const uso = usoPct / 100
     const pasarela = plan.precio > 0 ? ((plan.precio * tarifa.porcentaje) / 100 + tarifa.fijo) * IVA : 0
     const whatsapp = plan.mensajes * s.whatsappUsd * s.tipoCambio * uso
     const iaFacturas = (plan.escaneos * s.costoEscaneo + plan.facturas * s.costoTimbre) * uso
     const consumo = pasarela + whatsapp + iaFacturas
-    const distribuidor = (plan.precio * s.distPct) / 100
+    const distribuidor = (plan.precio * comisionMedia(s)) / 100
     const redes = (plan.precio * s.redesPct) / 100
     return { pasarela, whatsapp, iaFacturas, consumo, distribuidor, redes, total: consumo + distribuidor + redes }
 }
@@ -164,7 +170,7 @@ export const proyectar = (negocios: number, planes: PlanSim[], s: Supuestos, tar
     const ingreso = negocios * (porPlan + complementos * s.complementoPrecio)
     const consumos =
         negocios * (promedio((p) => costoPlan(p, s, tarifa).consumo) + complementos * s.complementoCosto)
-    const distribuidor = negocios * porPlan * (s.distClientesPct / 100) * (s.distPct / 100)
+    const distribuidor = negocios * porPlan * (s.distClientesPct / 100) * (comisionMedia(s) / 100)
     const redes = Math.max(s.redesMinimo, (ingreso * s.redesPct) / 100)
     const infra = infraPara(negocios, s.infra)
     const costos = infra + consumos + distribuidor + redes + s.otrosFijos

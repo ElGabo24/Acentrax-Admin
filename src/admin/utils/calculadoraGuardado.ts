@@ -21,7 +21,7 @@ const planSchema = z.object({
 
 const supuestosSchema = z
     .object({
-        negocios: n, usoPct: n, anualPct: n, distPct: n, distMeses: n, distClientesPct: n, redesMinimo: n,
+        negocios: n, usoPct: n, anualPct: n, distPrimerPct: n, distPct: n, distMeses: n, distClientesPct: n, redesMinimo: n,
         redesPct: n, otrosFijos: n, infra: z.array(z.object({ hasta: n, costo: n })), complementoPct: n,
         complementoPrecio: n, complementoCosto: n, whatsappUsd: n, tipoCambio: n, costoEscaneo: n,
         costoTimbre: n, pasarelaPct: n.nullable(), pasarelaFijo: n.nullable(),

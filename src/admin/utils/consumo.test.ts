@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { ConsumoEmpresa, TarifasPlataforma } from '../interfaces/consumo.interface'
 import { SUPUESTOS_BASE } from './calculadora'
-import { calculadoDe, resumirPorPlan, ultimosMeses, usoDe } from './consumo'
+import { calculadoDe, repartoDe, resumirPorPlan, ultimosMeses, usoDe } from './consumo'
 
 const tarifas: TarifasPlataforma = {
-    whatsappUsd: 0.01, tipoCambio: 20, distribuidorPorcentaje: 20, distribuidorMeses: 6, costoTimbre: 2, updatedAt: '',
+    whatsappUsd: 0.01, tipoCambio: 20, distribuidorPorcentaje: 20, distribuidorMeses: 6, distribuidorPrimerPorcentaje: 30, costoTimbre: 2, updatedAt: '',
 }
 
 const empresa = (cambios: Partial<ConsumoEmpresa>): ConsumoEmpresa => ({
@@ -50,5 +50,19 @@ describe('resumirPorPlan', () => {
 describe('ultimosMeses', () => {
     it('cruza el año', () => {
         expect(ultimosMeses(new Date(2027, 0, 31), 3)).toEqual(['2027-01', '2026-12', '2026-11'])
+    })
+})
+
+describe('repartoDe', () => {
+    const totales = {
+        ingreso: 200, comisionPasarela: 10, costoMensajes: 20, costoIa: 0, costoTimbres: 0, comisionDistribuidor: 50, queda: 120,
+    }
+
+    it('da la parte de cada gasto sobre lo cobrado', () => {
+        expect(repartoDe(totales).map((r) => r.parte)).toEqual([0.05, 0.1, 0, 0, 0.25])
+    })
+
+    it('sin ingreso no divide entre cero', () => {
+        expect(repartoDe({ ...totales, ingreso: 0 }).every((r) => r.parte === 0)).toBe(true)
     })
 })

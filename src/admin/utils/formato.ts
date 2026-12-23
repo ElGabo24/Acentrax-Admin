@@ -96,3 +96,11 @@ export const fechaHora = (iso: string | null): string =>
     iso
         ? new Date(iso).toLocaleString('es-MX', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
         : '—'
+
+/** «De cada $100 te quedan $X», o el aviso de que no hay de qué. */
+export const fraseDeMargen = (ingreso: number, queda: number) =>
+    queda < 0
+        ? 'Se gasta más de lo que entra.'
+        : ingreso <= 0
+          ? 'Todavía no hay ingresos.'
+          : `De cada $100 que entran te quedan $${Math.round((queda / ingreso) * 100)}.`

@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import type { Supuestos, Tarifa } from '../utils/calculadora'
 import { Campo } from './Campo'
 import { NumeroInput } from './NumeroInput'
@@ -12,11 +13,14 @@ type CampoNumerico = {
     [K in keyof Supuestos]: Supuestos[K] extends number ? K : never
 }[keyof Supuestos]
 
-const Grupo = ({ titulo, children }: { titulo: string; children: React.ReactNode }) => (
-    <section className="surface p-4">
-        <h3 className="mb-3 text-sm font-semibold">{titulo}</h3>
-        <div className="grid grid-cols-2 items-start gap-3">{children}</div>
-    </section>
+const Grupo = ({ titulo, abierto, children }: { titulo: string; abierto?: boolean; children: React.ReactNode }) => (
+    <details open={abierto} className="surface group">
+        <summary className="flex cursor-pointer list-none items-center justify-between p-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            {titulo}
+            <ChevronDown aria-hidden className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="grid grid-cols-2 items-start gap-3 px-4 pb-4">{children}</div>
+    </details>
 )
 
 export const CalculadoraSupuestos = ({ supuestos, tarifa, onCambio }: Props) => {
@@ -27,17 +31,19 @@ export const CalculadoraSupuestos = ({ supuestos, tarifa, onCambio }: Props) => 
     )
 
     return (
-        <div className="space-y-4">
-            <Grupo titulo="Negocios">
+        <div className="space-y-3">
+            <p className="text-sm font-semibold">Supuestos</p>
+            <Grupo titulo="Negocios" abierto>
                 {campo('negocios', 'Clientes')}
                 {campo('usoPct', 'Uso de cupos %', { max: 100 })}
                 {campo('anualPct', 'Pagan el año %', { max: 100, ancho: true, ayuda: 'El año cuesta diez meses.' })}
             </Grupo>
 
             <Grupo titulo="Distribuidor">
-                {campo('distPct', 'Comisión %', { max: 100 })}
+                {campo('distPrimerPct', 'Primer pago %', { max: 100 })}
+                {campo('distPct', 'Siguientes %', { max: 100 })}
                 {campo('distMeses', 'Meses que se paga')}
-                {campo('distClientesPct', 'Clientes por distribuidor %', {
+                {campo('distClientesPct', 'Clientes que llegan por distribuidor %', {
                     max: 100,
                     ancho: true,
                     ayuda: 'Para el mes se supone que todos siguen dentro de esos meses.',

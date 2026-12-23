@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { ActivoAgenteDialog } from '../components/ActivoAgenteDialog'
 import { AgenteDialog } from '../components/AgenteDialog'
 import { ContraseniaAgenteDialog } from '../components/ContraseniaAgenteDialog'
+import { CorteDistribuidoresSection } from '../components/CorteDistribuidoresSection'
 import { EquipoAgenteDialog } from '../components/EquipoAgenteDialog'
 import { Pildora } from '../components/EstadoBadge'
 import { PageHeader } from '../components/PageHeader'
@@ -109,15 +110,17 @@ export const AgentesPage = () => {
                                             >
                                                 <Handshake /> <span className="hidden 2xl:inline">Tipo</span>
                                             </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                aria-label={`Equipo de ${a.nombre}`}
-                                                title="Equipo: comparte negocios con otro agente"
-                                                onClick={() => setEnEquipo(a)}
-                                            >
-                                                <Users /> <span className="hidden xl:inline">Equipo</span>
-                                            </Button>
+                                            {a.tipo === 'PROPIO' && (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    aria-label={`Equipo de ${a.nombre}`}
+                                                    title="Equipo: comparte negocios con otro agente"
+                                                    onClick={() => setEnEquipo(a)}
+                                                >
+                                                    <Users /> <span className="hidden xl:inline">Equipo</span>
+                                                </Button>
+                                            )}
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
@@ -145,6 +148,8 @@ export const AgentesPage = () => {
                     </table>
                 </div>
             )}
+
+            <CorteDistribuidoresSection />
 
             <AgenteDialog abierto={creando} onClose={() => setCreando(false)} />
             <PromoverAgenteDialog abierto={promoviendo} onClose={() => setPromoviendo(false)} />

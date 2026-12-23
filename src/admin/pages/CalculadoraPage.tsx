@@ -5,12 +5,21 @@ import { CalculadoraPlanes } from '../components/CalculadoraPlanes'
 import { CalculadoraResultados, CalculadoraTotales } from '../components/CalculadoraResultados'
 import { CalculadoraSupuestos } from '../components/CalculadoraSupuestos'
 import { PageHeader } from '../components/PageHeader'
+import { Vistas } from '../components/Vistas'
 import { useComisiones } from '../queries/comisiones.queries'
 import { usePlanes } from '../queries/planes.queries'
 import { PLANES_PROPUESTA, planesDelSistema, planesSinTope, TARIFA_STRIPE, tarifaDe } from '../utils/calculadora'
 import { ESTADO_INICIAL, guardarEstado, leerEstado } from '../utils/calculadoraGuardado'
 
+const VISTAS = [
+    { clave: 'planes', etiqueta: 'Planes' },
+    { clave: 'cliente', etiqueta: 'Costo por cliente' },
+    { clave: 'plan', etiqueta: 'Cuánto deja cada plan' },
+    { clave: 'crecer', etiqueta: 'Al crecer' },
+] as const
+
 export const CalculadoraPage = () => {
+    const [vista, setVista] = useState<(typeof VISTAS)[number]['clave']>('planes')
     const [estado, setEstado] = useState(leerEstado)
     const planesQuery = usePlanes()
     const comisiones = useComisiones()
@@ -51,8 +60,16 @@ export const CalculadoraPage = () => {
                     onCambio={(cambios) => setEstado((e) => ({ ...e, supuestos: { ...e.supuestos, ...cambios } }))}
                 />
 
-                <div className="min-w-0 space-y-4">
-                    <CalculadoraPlanes
+                <div className="order-first min-w-0 space-y-4 xl:order-none">
+                    <Vistas etiqueta="Resultados" vistas={VISTAS} actual={vista} onCambio={setVista} />
+
+                    {vista !== 'planes' && (
+                        <p className="text-xs text-muted-foreground">
+                            Con los planes de {delSistema ? 'hoy' : 'la propuesta'}. Cámbialos en «Planes».
+                        </p>
+                    )}
+
+                    {vista === 'planes' && <CalculadoraPlanes
                         fuente={fuente}
                         planes={faltanPlanes ? [] : planes}
                         editado={!!ediciones[fuente]}
@@ -60,10 +77,10 @@ export const CalculadoraPage = () => {
                         onFuente={(f) => setEstado((e) => ({ ...e, fuente: f }))}
                         onPlanes={(nuevos) => setEstado((e) => ({ ...e, ediciones: { ...e.ediciones, [fuente]: nuevos } }))}
                         onDeshacer={() => setEstado((e) => ({ ...e, ediciones: { ...e.ediciones, [fuente]: undefined } }))}
-                    />
+                    />}
 
                     {!faltanPlanes ? (
-                        <CalculadoraResultados planes={planes} supuestos={supuestos} tarifa={tarifa} />
+                        vista !== 'planes' && <CalculadoraResultados planes={planes} supuestos={supuestos} tarifa={tarifa} vista={vista} />
                     ) : planesQuery.isError ? (
                         <div className="surface p-5 text-sm">
                             <p className="text-destructive">No se pudieron cargar los planes.</p>

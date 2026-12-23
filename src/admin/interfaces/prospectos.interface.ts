@@ -236,3 +236,53 @@ export interface PuntoDeMapa {
     /** La fecha para volver que dejó la última visita; `null` si no dejó. */
     proximaVisita: string | null
 }
+
+export interface CuentaDeposito {
+    titular: string
+    banco: string
+    ultimos4: string
+    actualizadoEn: string
+}
+
+export interface LineaComision {
+    negocio: string
+    cobradoEn: string
+    /** Lo cobrado del plan, sin complementos. */
+    cobrado: number
+    porcentaje: number
+    numeroMes: number
+    meses: number
+    comision: number
+}
+
+export interface PagoComision {
+    id: string
+    fecha: string
+    total: number
+    ajuste: number
+    motivoAjuste: string | null
+    referencia: string
+    banco: string
+    ultimos4: string
+    lineas: LineaComision[]
+}
+
+export interface CorteDistribuidor {
+    userId: string
+    nombre: string
+    activo: boolean
+    cuenta: CuentaDeposito | null
+    /** Lo cobrado hasta el mes pasado que no se le ha pagado. */
+    total: number
+    enCurso: number
+    lineas: LineaComision[]
+    pagos: PagoComision[]
+}
+
+export interface PagoComisionPayload {
+    fecha: string
+    referencia: string
+    total: number
+    ajuste: number
+    motivoAjuste: string | null
+}
