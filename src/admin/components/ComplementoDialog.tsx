@@ -25,7 +25,7 @@ const MODULOS = [
     ['CREDITO', 'Crédito y préstamos'], ['FABRICACION', 'Producción'], ['COMPRAS', 'Proveedores y reabastecimiento'],
     ['EXPORTACION_AVANZADA', 'Exportación a Excel y PDF'], ['PERMISOS_FINOS', 'Permisos por empleado'],
     ['DESCUBRE', 'Perfil público en Descubre'], ['PEDIDOS', 'Pedidos en línea'], ['FACTURACION', 'Facturación electrónica'],
-    ['VENTAS_EN_ESPERA', 'Ventas en espera'], ['LOTES', 'Lotes y caducidad'],
+    ['VENTAS_EN_ESPERA', 'Ventas en espera'], ['LOTES', 'Lotes y caducidad'], ['REPOSITOR', 'Repositor'],
 ] as const
 
 const LIMITES = [
